@@ -11,24 +11,26 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-        ->withMiddleware(function (Middleware $middleware) {
-            // Nhật ký hệ thống: tự ghi đăng nhập, mọi thao tác ghi, lỗi 5xx và 401/403 của toàn bộ API
-            $middleware->appendToGroup('api', \App\Http\Middleware\AuditApiRequests::class);
+    ->withMiddleware(function (Middleware $middleware) {
+        // API không bao giờ redirect về trang login
+        $middleware->redirectGuestsTo(fn () => null);
 
-            // Nhật ký BGH (/bgh/logs): ghi vào sm_audit_logs theo từng người dùng thật
-            $middleware->appendToGroup('api', \Modules\Logs\Middleware\AuditAll::class);
+        // Nhật ký hệ thống
+        $middleware->appendToGroup('api', \App\Http\Middleware\AuditApiRequests::class);
 
-            // Giám sát hệ thống: số liệu request + nhật ký thao tác cho /admin/health
-            $middleware->appendToGroup('api', \App\Http\Middleware\RequestMonitor::class);
+        // Nhật ký BGH
+        $middleware->appendToGroup('api', \Modules\Logs\Middleware\AuditAll::class);
 
-            // [CÀI ĐẶT HỆ THỐNG] Chế độ bảo trì: chặn API với mọi người trừ super_admin
-            $middleware->appendToGroup('api', \Modules\Setting\Middleware\MaintenanceGuard::class);
+        // Giám sát hệ thống
+        $middleware->appendToGroup('api', \App\Http\Middleware\RequestMonitor::class);
 
-            // CHỈ bật dòng dưới nếu bạn thật sự truy cập API qua ngrok/proxy và muốn nhật ký ghi đúng IP người dùng
-            // (không bật khi chạy thật mà không có proxy, vì sẽ cho phép giả mạo IP):
-            // $middleware->trustProxies(at: '*');
-        })
+        // Chế độ bảo trì
+        $middleware->appendToGroup('api', \Modules\Setting\Middleware\MaintenanceGuard::class);
+    })
     ->withExceptions(function (Exceptions $exceptions) {
-        // [CÀI ĐẶT HỆ THỐNG] API luôn trả JSON khi lỗi (401/422/404...) thay vì redirect
-        $exceptions->shouldRenderJsonWhen(fn ($request, $e) => $request->is('api/*') || $request->expectsJson());
-    })->create();
+        // API luôn trả JSON khi lỗi
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
+        );
+    })
+    ->create();

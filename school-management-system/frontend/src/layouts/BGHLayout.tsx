@@ -558,13 +558,38 @@ export default function BGHLayout({ children }: Props) {
     const searchRef = useRef<HTMLInputElement>(null);
     const pending = usePendingApprovals() ?? 0;
     useEffect(() => {
+        const t =
+            localStorage.getItem('token') ||
+            localStorage.getItem('gv_token') ||
+            localStorage.getItem('bgh_token') ||
+            localStorage.getItem('staff_token') ||
+            sessionStorage.getItem('token');
+        if (t) {
+            if (!localStorage.getItem('token')) try { localStorage.setItem('token', t); } catch {}
+            if (!localStorage.getItem('gv_token')) try { localStorage.setItem('gv_token', t); } catch {}
+            if (!localStorage.getItem('bgh_token')) try { localStorage.setItem('bgh_token', t); } catch {}
+            if (!localStorage.getItem('staff_token')) try { localStorage.setItem('staff_token', t); } catch {}
+        }
+
+        let uData: any = null;
         const stored = localStorage.getItem('user');
+        const gvStored = localStorage.getItem('gv_user');
         if (stored) {
+            try { uData = JSON.parse(stored); } catch { /* ignore */ }
+        } else if (gvStored) {
             try {
-                setUser(JSON.parse(stored));
-            } catch {
-                /* ignore */
-            }
+                uData = JSON.parse(gvStored);
+                try {
+                    localStorage.setItem('user', JSON.stringify({
+                        name: uData.full_name || uData.name || 'Ban Giám hiệu',
+                        username: uData.username,
+                        role: uData.role,
+                    }));
+                } catch {}
+            } catch { /* ignore */ }
+        }
+        if (uData) {
+            setUser({ name: uData.full_name || uData.name || 'Ban Giám hiệu' });
         }
         setToday(new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }));
     }, []);
@@ -625,7 +650,7 @@ export default function BGHLayout({ children }: Props) {
     const title = isDash ? 'Ban Giám hiệu' : current!.label;
     const desc = isDash ? 'Điều hành chuyên môn & phê duyệt toàn trường' : `Ban Giám hiệu · ${current!.group}`;
     const initial = (user?.name || 'H').charAt(0).toUpperCase();
-    const builtin = MODULES.find((m) => m.slug !== 'evaluations' && (pathname === `/bgh/${m.slug}` || (pathname?.startsWith(`/bgh/${m.slug}/`) ?? false)));
+    const builtin = MODULES.find((m) => m.slug !== 'evaluations' && m.slug !== 'meetings' && m.slug !== 'documents' && m.slug !== 'delegations' && (pathname === `/bgh/${m.slug}` || (pathname?.startsWith(`/bgh/${m.slug}/`) ?? false)));
 
     return (
         <div className={`bgh ${collapsed ? 'bgh--collapsed' : ''}`}>

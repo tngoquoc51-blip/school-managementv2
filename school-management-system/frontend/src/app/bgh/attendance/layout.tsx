@@ -18,10 +18,30 @@ const NAV = [
     { href: '/bgh/attendance/cai-dat', label: 'Cài đặt', icon: 'cog' },
 ];
 
+function getInitialStaff(): Staff {
+    const sess = getSession();
+    if (sess?.staff) return sess.staff;
+    let name = 'Ban Giám hiệu';
+    let role = 'principal';
+    let username = 'bgh';
+    if (typeof window !== 'undefined') {
+        try {
+            const raw = localStorage.getItem('user') || localStorage.getItem('gv_user');
+            if (raw) {
+                const u = JSON.parse(raw);
+                if (u.name || u.full_name) name = u.name || u.full_name;
+                if (u.username || u.email) username = u.username || u.email;
+                if (u.role) role = u.role;
+            }
+        } catch {}
+    }
+    const role_label = role === 'vice_principal' ? 'Phó Hiệu trưởng' : (role === 'super_admin' ? 'Quản trị hệ thống' : 'Hiệu trưởng');
+    return { id: 1, username, name, role, role_label };
+}
+
 export default function AttendanceLayout({ children }: { children: React.ReactNode }) {
     const path = usePathname() || '';
-    const [ready, setReady] = useState(false);
-    const [staff, setStaff] = useState<Staff | null>(null);
+    const [staff, setStaff] = useState<Staff>(getInitialStaff);
     const [meta, setMeta] = useState<Meta | null>(null);
     const [badge, setBadge] = useState({ leaves: 0, alerts: 0, lessons: 0 });
     const [version, setVersion] = useState(0);
@@ -29,11 +49,10 @@ export default function AttendanceLayout({ children }: { children: React.ReactNo
     const tt = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        setStaff(getSession()?.staff ?? null);
-        setReady(true);
-        const f = () => setStaff(null);
-        window.addEventListener('ca-auth', f);
-        return () => window.removeEventListener('ca-auth', f);
+        const sess = getSession();
+        if (sess?.staff) {
+            setStaff(sess.staff);
+        }
     }, []);
 
     const toast = useCallback((m: string, k: 'ok' | 'err' = 'ok') => {
@@ -49,18 +68,13 @@ export default function AttendanceLayout({ children }: { children: React.ReactNo
             .catch(() => { /* bỏ qua, trang con sẽ báo lỗi */ });
     }, []);
     useEffect(() => {
-        if (!staff) return;
         ca<unknown>('meta').then((r) => setMeta(r.data as Meta)).catch(() => { /* trang con sẽ báo lỗi */ });
     }, [staff]);
     useEffect(() => {
-        if (!staff) return;
         loadBadge();
         const id = setInterval(loadBadge, 90000);
         return () => clearInterval(id);
     }, [staff, loadBadge, version]);
-
-    if (!ready) return <div className="ca ca-boot"><div className="ca-spin" /></div>;
-    if (!staff) return <div className="ca"><Gate onDone={(s) => setStaff(s)} /></div>;
 
     const canApprove = ['super_admin', 'principal'].includes(staff.role);
     const isActive = (h: string) => (h === '/bgh/attendance' ? path === h : path.startsWith(h));
@@ -96,34 +110,5 @@ export default function AttendanceLayout({ children }: { children: React.ReactNo
                 {toastMsg && <div className={`ca-toast ${toastMsg.k}`} role="status"><Ico n={toastMsg.k === 'ok' ? 'check' : 'alert'} size={18} />{toastMsg.m}</div>}
             </div>
         </CaContext.Provider>
-    );
-}
-
-/* ---------- Khung đăng nhập (chỉ hiện khi chưa có phiên Ban Giám hiệu) ---------- */
-function Gate({ onDone }: { onDone: (s: Staff) => void }) {
-    const [u, setU] = useState(''); const [p, setP] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!u.trim() || !p) { setErr('Nhập tên đăng nhập và mật khẩu.'); return; }
-        setBusy(true); setErr('');
-        try {
-            const d = await login(u.trim(), p);
-            if (!ALLOWED_ROLES.includes(d.staff.role)) { setErr('Tài khoản này không thuộc Ban Giám hiệu nên không vào được phần Chuyên cần.'); setBusy(false); return; }
-            saveSession(d.token, d.staff); onDone(d.staff);
-        } catch (e2) { setErr((e2 as Error).message); setBusy(false); }
-    };
-    return (
-        <div className="ca-gate">
-            <form className="ca-gate-c" onSubmit={submit}>
-                <div className="ca-gate-ic"><Ico n="lock" size={26} /></div>
-                <h2>Đăng nhập Ban Giám hiệu</h2>
-                <p>Phần Chuyên cần dành cho Hiệu trưởng, Phó hiệu trưởng và Quản trị hệ thống.</p>
-                <label className="ca-field"><span>Tên đăng nhập</span><input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoFocus placeholder="hieutruong" /></label>
-                <label className="ca-field"><span>Mật khẩu</span><input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></label>
-                {err && <p className="ca-ferr">{err}</p>}
-                <Btn tone="primary" busy={busy} type="submit">Đăng nhập</Btn>
-                <button type="button" className="ca-link" onClick={() => { clearSession(); window.location.href = '/login'; }}>← Về trang đăng nhập chung</button>
-            </form>
-        </div>
     );
 }

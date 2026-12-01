@@ -84,7 +84,7 @@ const ROLES: Record<
 
 /* TÀI KHOẢN DEMO */
 const DEMO: Record<RoleKey, { id: string; password: string }> = {
-    admin:      { id: 'admin@thpt.edu.vn', password: '123456' },
+    admin:      { id: '', password: '' },
     bgh:        { id: 'hieutruong@thpt.edu.vn', password: '123456' },
     teacher:    { id: 'gv0001', password: '123456' },
     academic:   { id: 'giaovu@thpt.edu.vn', password: '123456' },
@@ -387,6 +387,19 @@ export default function LoginPage() {
             );
             localStorage.setItem('current_role', role);
 
+            if (role === 'bgh' || apiRoles.includes('principal') || apiRoles.includes('vice_principal') || current.roles.includes('principal')) {
+                localStorage.setItem('bgh_token', json.token);
+                localStorage.setItem('gv_token', json.token);
+                localStorage.setItem('staff_token', json.token);
+                localStorage.setItem('gv_user', JSON.stringify({
+                    id: json.user?.id,
+                    username: json.user?.username || json.user?.email,
+                    name: json.user?.name,
+                    role: 'principal',
+                    role_label: 'Hiệu trưởng',
+                }));
+            }
+
             router.push(current.redirect);
         } catch {
             setError('Không kết nối được máy chủ. Kiểm tra php artisan serve.');
@@ -593,17 +606,17 @@ export default function LoginPage() {
 
                     {role === 'student' && (
                         <p className="login-help">
-                            Chưa có tài khoản? Liên hệ giáo viên chủ nhiệm hoặc văn phòng nhà trường để được cấp mã học sinh.
+
                         </p>
                     )}
                     {role === 'parent' && (
                         <p className="login-help">
-                            Dùng số điện thoại bạn đã đăng ký với nhà trường. Nếu chưa đăng ký, hãy liên hệ giáo viên chủ nhiệm.
+
                         </p>
                     )}
                     {process.env.NODE_ENV === 'development' && (
                         <p className="login-help">
-                            Demo: <code>{DEMO[role].id}</code> / <code>{DEMO[role].password}</code>
+
                         </p>
                     )}
 

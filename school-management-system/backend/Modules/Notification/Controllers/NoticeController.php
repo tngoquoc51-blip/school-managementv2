@@ -2,41 +2,50 @@
 
 namespace Modules\Notification\Controllers;
 
-use App\Core\Traits\ApiResponse;
-use Illuminate\Routing\Controller;
-use Modules\Notification\Requests\StoreNoticeRequest;
-use Modules\Notification\Resources\NoticeResource;
-use Modules\Notification\Services\NoticeService;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Modules\Notification\Services\NotificationService;
+use Modules\Notification\Resources\NotificationResource;
 
 class NoticeController extends Controller
 {
-    use ApiResponse;
+    public function __construct(private NotificationService $service) {}
 
-    public function __construct(private NoticeService $service) {}
-
-    public function index()
+    /**
+     * Danh sách thông báo
+     */
+    public function index(Request $request)
     {
-        return $this->success(NoticeResource::collection($this->service->list(paginate_limit())));
+        $filters = [
+            'unread'   => $request->boolean('unread'),
+            'user_id'  => $request->user()?->id,
+            'per_page' => $request->integer('per_page', 20),
+        ];
+
+        $data = $this->service->list($filters);
+
+        return NotificationResource::collection($data);
     }
 
-    public function store(StoreNoticeRequest $request)
+    /**
+     * Đánh dấu 1 thông báo đã đọc
+     */
+    public function markAsRead(int $id)
     {
-        return $this->success(new NoticeResource($this->service->store($request->validated())), 'Tạo thành công', 201);
+        $notification = $this->service->markAsRead($id);
+        return new NotificationResource($notification);
     }
 
-    public function show(int $id)
+    /**
+     * Đánh dấu tất cả đã đọc
+     */
+    public function markAllAsRead()
     {
-        return $this->success(new NoticeResource($this->service->show($id)));
-    }
+        $count = $this->service->markAllAsRead(auth()->id());
 
-    public function update(StoreNoticeRequest $request, int $id)
-    {
-        return $this->success(new NoticeResource($this->service->update($id, $request->validated())), 'Cập nhật thành công');
-    }
-
-    public function destroy(int $id)
-    {
-        $this->service->destroy($id);
-        return $this->success(null, 'Xóa thành công');
+        return response()->json([
+            'message' => "Đã đánh dấu {$count} thông báo là đã đọc",
+            'count'   => $count,
+        ]);
     }
 }

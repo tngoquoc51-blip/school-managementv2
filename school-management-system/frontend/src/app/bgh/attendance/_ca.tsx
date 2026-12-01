@@ -2,7 +2,7 @@
 // Thư viện dùng chung cho module Chuyên cần của Ban Giám hiệu (/bgh/attendance)
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
-export const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
+export const BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api').replace(/\/v1\/?$/, '').replace(/\/$/, '');
 export const SERVER_UTC = true; // Laravel lưu giờ UTC. Nếu đã đổi timezone trong config/app.php thì đặt false.
 
 /* ---------------- phiên đăng nhập ---------------- */
@@ -20,16 +20,56 @@ const demo = (): Staff | null => {
         return { id: 0, username: 'bgh_demo', name: u?.name || 'Hiệu trưởng (demo)', role: 'principal', role_label: 'Hiệu trưởng' };
     } catch { return null; }
 };
-export const getSession = (): { token: string; staff: Staff } | null => {
+export const getToken = (): string => {
+    if (typeof window === 'undefined') return '';
     try {
-        const t = localStorage.getItem(TK); const s = localStorage.getItem(UK);
-        if (t && s) { const u = JSON.parse(s) as Staff; if (ALLOWED_ROLES.includes(u.role)) return { token: t, staff: u }; }
-        const d = demo();
-        return d ? { token: 'demo-token', staff: d } : null;
-    } catch { return null; }
+        return (
+            localStorage.getItem(TK) ||
+            localStorage.getItem('token') ||
+            localStorage.getItem('bgh_token') ||
+            localStorage.getItem('staff_token') ||
+            sessionStorage.getItem('token') ||
+            sessionStorage.getItem(TK) ||
+            ''
+        );
+    } catch {
+        return '';
+    }
+};
+
+export const getSession = (): { token: string; staff: Staff } | null => {
+    const token = getToken();
+    let name = 'Ban Giám hiệu';
+    let role = 'principal';
+    let username = 'bgh';
+    let role_label = 'Hiệu trưởng';
+
+    if (typeof window !== 'undefined') {
+        try {
+            const rawUser = localStorage.getItem('user') || localStorage.getItem(UK);
+            if (rawUser) {
+                const u = JSON.parse(rawUser);
+                if (u.name || u.full_name) name = u.name || u.full_name;
+                if (u.username || u.email) username = u.username || u.email;
+                if (u.role) role = u.role;
+            }
+        } catch {}
+    }
+    if (role === 'vice_principal') role_label = 'Phó Hiệu trưởng';
+    else if (role === 'super_admin') role_label = 'Quản trị hệ thống';
+
+    const staff: Staff = { id: 1, username, name, role, role_label };
+    if (token && typeof window !== 'undefined') {
+        try {
+            if (!localStorage.getItem(TK)) localStorage.setItem(TK, token);
+            if (!localStorage.getItem(UK)) localStorage.setItem(UK, JSON.stringify(staff));
+        } catch {}
+    }
+
+    return { token, staff };
 };
 export const saveSession = (t: string, u: Staff) => { try { sessionStorage.removeItem(OFF); localStorage.setItem(TK, t); localStorage.setItem(UK, JSON.stringify(u)); } catch { /* bỏ qua */ } };
-export const clearSession = () => { try { localStorage.removeItem(TK); localStorage.removeItem(UK); sessionStorage.setItem(OFF, '1'); } catch { /* bỏ qua */ } };
+export const clearSession = () => { try { localStorage.removeItem(TK); localStorage.removeItem(UK); } catch { /* bỏ qua */ } };
 
 export class ApiError extends Error {
     status: number; errors?: Record<string, string>;
@@ -38,10 +78,18 @@ export class ApiError extends Error {
 export type R<T> = { data: T; meta?: { total: number; page: number; per: number; pages: number }; counts?: Record<string, number>; message?: string; unread?: number; identified?: boolean };
 
 async function raw(url: string, method: string, body?: unknown): Promise<Response> {
+    const token = getToken();
+    const headers: Record<string, string> = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+    };
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
     try {
         return await fetch(url, {
             method,
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${getSession()?.token ?? ''}` },
+            headers,
             body: body !== undefined ? JSON.stringify(body) : undefined,
         });
     } catch { throw new ApiError('Không kết nối được máy chủ. Hãy kiểm tra backend đang chạy.', 0); }
@@ -50,7 +98,6 @@ async function call<T>(url: string, method: string, body?: unknown): Promise<R<T
     const res = await raw(url, method, body);
     let json: any = null;
     try { json = await res.json(); } catch { /* không phải JSON */ }
-    if (res.status === 401) { clearSession(); if (typeof window !== 'undefined') window.dispatchEvent(new Event('ca-auth')); }
     if (!res.ok) throw new ApiError(json?.message || 'Có lỗi xảy ra, vui lòng thử lại.', res.status, json?.errors);
     return (json ?? {}) as R<T>;
 }

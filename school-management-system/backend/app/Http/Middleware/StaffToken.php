@@ -29,23 +29,20 @@ class StaffToken
     /** Trang Ho so ca nhan giao vien (/teacher/profile) – ca hai loai tai khoan deu dung duoc. */
     private const PROFILE = '#^gv/teacher/profile(/|$)#';
 
-    /** Cong Giang day (tai khoan teacher). */
-    private const TEACHER = '#^gv/(teacher|attendance)(/|$)#';
+        /** Cong Giang day (tai khoan teacher). */
+        private const TEACHER = '#^gv/(teacher|attendance)(/|$)#';
 
-    /** Cong Chu nhiem (tai khoan homeroom_teacher). */
-    private const HOMEROOM = '#^gv/(teacher/homeroom|homeroom)(/|$)#';
+        /** Cong Chu nhiem (tai khoan homeroom_teacher). */
+        private const HOMEROOM = '#^gv/(teacher/homeroom|homeroom|progress|academic-track)(/|$)#';
 
-    /** So dau bai – ca Giao vien bo mon (ghi so) va Giao vien chu nhiem (theo doi lop, xac nhan tuan) deu dung. */
-    private const LESSON_LOG = '#^gv/(teacher/lesson-log|teacher/homeroom/lesson-log|homeroom/lesson-log|lesson-log)(/|$)#';
+        /** So dau bai – ca Giao vien bo mon va Giao vien chu nhiem deu dung. */
+        private const LESSON_LOG = '#^gv/(teacher/lesson-log|teacher/homeroom/lesson-log|homeroom/lesson-log|lesson-log)(/|$)#';
 
-    /**
-     * Chuc nang dung chung cho CA HAI loai tai khoan giao vien (giao vien chu nhiem cung day bo mon):
-     *   nt  = Trung tam thong bao (/teacher/notifications)
-     *   att = Diem danh tung tiet (/teacher/attendance)
-     *   tt  = Thoi khoa bieu giao vien (/teacher/schedule)
-     * Them module moi dung chung thi chi can them ten vao nhom trong ngoac.
-     */
-    private const SHARED = '#^gv/teacher/(nt|att|tt|ob|exams)(/|$)#';
+        /**
+         * Chuc nang dung chung:
+         * nt=thong bao, att=diem danh, tt=thoi khoa bieu, ob=du gio, exams, progress=theo doi hoc luc
+         */
+                private const SHARED = '#^gv/teacher/(nt|att|tt|ob|exams|progress|grades)(/|$)#';
 
     public function handle(Request $request, Closure $next)
     {
@@ -99,6 +96,7 @@ class StaffToken
             return true;
         }
 
-        return (bool) preg_match($role === 'teacher' ? self::TEACHER : self::HOMEROOM, $p);
+        // Cho phép cả teacher và homeroom_teacher dùng được cả hai cổng
+        return (bool) (preg_match(self::TEACHER, $p) || preg_match(self::HOMEROOM, $p));
     }
 }

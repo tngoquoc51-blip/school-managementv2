@@ -1,5 +1,5 @@
-import Dashboard from '@/modules/teacher/pages/Dashboard';
+import TeacherDashboardScreen from '@/modules/teacher/dashboard/TeacherDashboardScreen';
 
 export default function Page() {
-  return <Dashboard />;
+  return <TeacherDashboardScreen />;
 }

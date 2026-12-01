@@ -80,6 +80,10 @@ export default function BghLoginPage() {
 
 // BGH: luôn localStorage để layout / API đọc được
             localStorage.setItem('token', token);
+            localStorage.setItem('gv_token', token);
+            localStorage.setItem('bgh_token', token);
+            localStorage.setItem('staff_token', token);
+            localStorage.setItem('gv_user', JSON.stringify(staff));
             localStorage.setItem(
                 'user',
                 JSON.stringify({
@@ -232,11 +236,6 @@ export default function BghLoginPage() {
                                     {!loading && <span className="arrow"><IconArrow /></span>}
                                 </button>
                             </form>
-
-                            <p className="login-help">
-                                Tài khoản demo<br />
-                                <code>hieutruong@thpt.edu.vn</code> <code>123456</code>
-                            </p>
                         </div>
                     </div>
 

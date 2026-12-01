@@ -352,14 +352,19 @@ class TeacherExamService
         return round((array_sum(array_map('floatval', $tx)) + 2 * (float) $v['gk'] + 3 * (float) $v['ck']) / (count($tx) + 5), 1);
     }
 
-    public function sync(array $ctx, int $id): array
-    {
-        $t = $this->findTest($ctx, $id);
-        if ($t->status !== 'done') {
-            throw new ExamException('Hãy hoàn tất bài kiểm tra trước khi đồng bộ vào sổ điểm.', 409);
-        }
-        $col = $t->grade_column;
-        $max = (float) $t->max_score;
+        public function sync(array $ctx, int $id): array
+        {
+            $t = $this->findTest($ctx, $id);
+            if ($t->status !== 'done') {
+                throw new ExamException('Hãy hoàn tất bài kiểm tra trước khi đồng bộ vào sổ điểm.', 409);
+            }
+            // Giáo viên chỉ được đẩy điểm vào sổ khi Giáo vụ/Quản trị đang mở kỳ nhập điểm (hoặc mở riêng lớp-môn này).
+            if (! $ctx['is_admin'] && ! (new \Modules\Academic\Repositories\GradeWindowRepository())
+                ->isOpenFor((int) $t->school_year_id, (int) $t->semester, (int) $t->class_id, (int) $t->subject_id)) {
+                throw new ExamException('Kỳ nhập điểm đang bị khóa nên chưa thể đồng bộ vào sổ điểm.', 423);
+            }
+            $col = $t->grade_column;
+            $max = (float) $t->max_score;
         $scores = DB::table('sm_tch_scores')->where('test_id', $id)->whereNotNull('score')->where('absent', 0)->get();
         $upd = $ins = 0;
 

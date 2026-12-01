@@ -88,10 +88,19 @@ class AdminFinanceController extends Controller
     {
         $yid = $this->yid($r);
         return response()->json([
-            'years' => DB::table('sm_school_years')->orderByDesc('start_date')->get(['id', 'label', 'is_current'])->map(fn ($y) => ['id' => (int) $y->id, 'label' => $y->label, 'current' => (bool) $y->is_current]),
-            'year_id' => $yid, 'today' => $this->today(),
-            'classes' => DB::table('sm_classes')->where('school_year_id', $yid)->orderBy('grade')->orderBy('name')->get(['id', 'name', 'grade'])->map(fn ($c) => ['id' => (int) $c->id, 'name' => $c->name, 'grade' => (int) $c->grade]),
-            'categories' => self::CATEGORIES, 'methods' => self::METHODS, 'terms' => self::TERMS, 'expense_categories' => self::EXP,
+            'years' => DB::table('sm_school_years')->orderByDesc('start_date')->get(['id', 'label', 'is_current'])
+                ->map(fn ($y) => ['id' => (int) $y->id, 'label' => $y->label, 'current' => (bool) $y->is_current]),
+            'year_id' => $yid,
+            'current_year' => $yid,
+            'current_year_id' => $yid,
+            'today' => $this->today(),
+            'classes' => DB::table('sm_classes')->where('school_year_id', $yid)->orderBy('grade')->orderBy('name')
+                ->get(['id', 'name', 'grade'])
+                ->map(fn ($c) => ['id' => (int) $c->id, 'name' => $c->name, 'grade' => (int) $c->grade]),
+            'categories' => self::CATEGORIES,
+            'methods' => self::METHODS,
+            'terms' => self::TERMS,
+            'expense_categories' => self::EXP,
         ]);
     }
 

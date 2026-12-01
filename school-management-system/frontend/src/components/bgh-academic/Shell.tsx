@@ -51,12 +51,24 @@ function ShellInner({ children }: { children: ReactNode }) {
   const [palette, setPalette] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem('token')) { router.replace('/login'); return; }
+    const t =
+      localStorage.getItem('token') ||
+      localStorage.getItem('bgh_token') ||
+      localStorage.getItem('gv_token') ||
+      localStorage.getItem('staff_token') ||
+      sessionStorage.getItem('token');
+    if (!t) { router.replace('/login/bgh'); return; }
+    if (!localStorage.getItem('token')) {
+      try { localStorage.setItem('token', t); } catch {}
+    }
     const sem = Number(localStorage.getItem('ac_semester'));
     if (sem === 1 || sem === 2) setSemester(sem);
     apiGet<Meta>('/meta').then((m) => { setMeta(m); setYearId(m.current_year_id); }).catch((e) => {
       setMetaErr(e);
-      if (e?.response?.status === 401) { localStorage.removeItem('token'); setTimeout(() => router.replace('/login'), 1200); }
+      if (e?.response?.status === 401 && !localStorage.getItem('gv_token') && !localStorage.getItem('bgh_token')) {
+        localStorage.removeItem('token');
+        setTimeout(() => router.replace('/login/bgh'), 1200);
+      }
     });
   }, [router]);
 

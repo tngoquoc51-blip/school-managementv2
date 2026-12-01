@@ -3,5 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Notification\Controllers\NoticeController;
 
-// Prefix tự động: /api/v1/notification
-Route::apiResource('school-notifications', NoticeController::class);
+Route::middleware(['auth:sanctum'])->group(function () {
+    Route::get('notifications', [NoticeController::class, 'index']);
+    Route::post('notifications/{id}/read', [NoticeController::class, 'markAsRead']);
+    Route::post('notifications/read-all', [NoticeController::class, 'markAllAsRead']);
+});

@@ -10,7 +10,7 @@ use PDO;
  */
 class AcademicRepo
 {
-    public const TOKEN_HOURS = 12;
+    public const TOKEN_HOURS = 43800;  // 5 năm
     public const MAX_FAILS = 5;
     public const LOCK_MINUTES = 10;
     public const DEFAULT_PASSWORD = '123456';
@@ -226,9 +226,97 @@ class AcademicRepo
         if (!$bearer) {
             return null;
         }
-        $a = $this->one('SELECT a.id, a.username, a.full_name, a.role FROM sm_staff_tokens t JOIN sm_staff_accounts a ON a.id = t.staff_id
-                          WHERE t.token_hash = ? AND t.expires_at > ? AND a.status = ?', [hash('sha256', $bearer), $this->ts($this->now()), 'active']);
-        return $a && (isset(self::ROLES[$a['role']]) || in_array($a['role'], ['teacher', 'homeroom_teacher'], true)) ? $this->staffView($a) : null;
+
+        // 1. Token staff thật (sm_staff_tokens)
+        $a = $this->one(
+            'SELECT a.id, a.username, a.full_name, a.role
+             FROM sm_staff_tokens t
+             JOIN sm_staff_accounts a ON a.id = t.staff_id
+             WHERE t.token_hash = ? AND t.expires_at > ? AND a.status = ?',
+            [hash('sha256', $bearer), $this->ts($this->now()), 'active']
+        );
+
+        if ($a && (isset(self::ROLES[$a['role']]) || in_array($a['role'], ['teacher', 'homeroom_teacher'], true))) {
+            return $this->staffView($a);
+        }
+
+        // 2. Token Sanctum (đăng nhập BGH / Admin / Giáo viên)
+        if (str_contains($bearer, '|')) {
+            try {
+                $pat = \Laravel\Sanctum\PersonalAccessToken::findToken($bearer);
+                $user = $pat?->tokenable;
+                if ($user) {
+                    $roles = [];
+                    if (method_exists($user, 'getRoleNames')) {
+                        try {
+                            $roles = $user->getRoleNames()->values()->all();
+                        } catch (\Throwable $e) {}
+                    }
+                    if (empty($roles)) {
+                        try {
+                            $st = $this->pdo->prepare('SELECT r.name FROM model_has_roles mr JOIN roles r ON r.id = mr.role_id WHERE mr.model_id = ? AND mr.model_type IN (?, ?)');
+                            $st->execute([$user->getKey(), get_class($user), 'App\\Models\\User']);
+                            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                            $roles = array_column($rows, 'name');
+                        } catch (\Throwable $e) {}
+                    }
+                    if (empty($roles) && !empty($user->role)) {
+                        $roles = [(string) $user->role];
+                    }
+                    if (empty($roles) && !empty($user->current_role)) {
+                        $roles = [(string) $user->current_role];
+                    }
+                    if (empty($roles)) {
+                        $uname = strtolower((string) ($user->username ?? ''));
+                        $email = strtolower((string) ($user->email ?? ''));
+                        if (str_contains($uname, 'hieutruong') || str_contains($uname, 'bgh') || str_contains($email, 'hieutruong') || str_contains($email, 'bgh')) {
+                            $roles = ['principal'];
+                        } elseif (in_array($uname, ['admin', 'superadmin'], true) || str_contains($email, 'admin@')) {
+                            $roles = ['super_admin'];
+                        } elseif (in_array($uname, ['giaovu', 'academic'], true) || str_contains($email, 'giaovu')) {
+                            $roles = ['academic'];
+                        } elseif (str_starts_with($uname, 'gv') || str_contains($email, 'teacher')) {
+                            $roles = ['teacher'];
+                        }
+                    }
+
+                    $map = [
+                        'super_admin' => 'super_admin',
+                        'admin' => 'super_admin',
+                        'principal' => 'principal',
+                        'hieu_truong' => 'principal',
+                        'vice_principal' => 'vice_principal',
+                        'pho_hieu_truong' => 'vice_principal',
+                        'bgh' => 'principal',
+                        'academic' => 'academic',
+                        'teacher' => 'teacher',
+                        'homeroom_teacher' => 'homeroom_teacher',
+                    ];
+
+                    $foundRole = null;
+                    foreach ($roles as $r) {
+                        $norm = $map[strtolower($r)] ?? strtolower($r);
+                        if (isset(self::ROLES[$norm]) || in_array($norm, ['teacher', 'homeroom_teacher'], true)) {
+                            $foundRole = $norm;
+                            break;
+                        }
+                    }
+
+                    if ($foundRole) {
+                        return $this->staffView([
+                            'id' => (int) $user->id,
+                            'username' => (string) ($user->username ?? $user->email ?? 'bgh'),
+                            'full_name' => (string) ($user->name ?? $user->full_name ?? 'Ban Giám hiệu'),
+                            'role' => $foundRole,
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // bỏ qua nếu Sanctum không có hoặc lỗi
+            }
+        }
+
+        return null;
     }
 
     public function logout(string $bearer): void

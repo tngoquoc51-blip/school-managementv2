@@ -1,9 +1,12 @@
 'use client';
 import { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { SubNav } from './_lh';
 
-/** Khung chung của module: tiêu đề + thanh chức năng con. Mỗi chức năng con là một trang riêng trong thư mục này. */
+/** Trang chính /academic/website/lien-he dùng giao diện mới (tự có tiêu đề + tab); các trang con cũ giữ khung cũ. */
 export default function LienHeLayout({ children }: { children: ReactNode }) {
+    const path = usePathname();
+    if (path === '/academic/website/lien-he') return <>{children}</>;
     return (
         <div className="wm lh">
             <div className="lh-top">

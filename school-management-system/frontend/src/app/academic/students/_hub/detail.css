@@ -1,0 +1,33 @@
+/* Trang hồ sơ đầy đủ học sinh – tiền tố sd- (dùng thêm các lớp sh- trong hub.css) */
+.sd-hero{display:flex;gap:calc(var(--u) * 1.1);align-items:center;flex-wrap:wrap;padding:calc(var(--u) * 1.3) calc(var(--u) * 1.5);margin-bottom:calc(var(--u) * 1);color:#fff;border-radius:calc(var(--u) * 1.3);box-shadow:var(--sh-2);background:radial-gradient(calc(var(--u) * 30) calc(var(--u) * 12) at 100% 0,rgba(56,189,248,.4),transparent 60%),linear-gradient(120deg,#082f49,#0c4a6e 55%,#0284c7)}
+.sd-hero h1{margin:0;font-size:calc(var(--u) * 1.7);font-weight:800;letter-spacing:-.02em}
+.sd-hero p{margin:3px 0 0;opacity:.88;font-size:calc(var(--u) * .92)}
+.sd-hero-m{flex:1 1 calc(var(--u) * 16);min-width:0}
+.sd-ring{display:flex;flex-direction:column;align-items:center;gap:2px}.sd-ring small{color:rgba(255,255,255,.8);font-size:calc(var(--u) * .74)}
+.sd-hero-a{display:flex;gap:calc(var(--u) * .5);flex-wrap:wrap;justify-content:flex-end;flex:1 1 100%}
+.sd-hero .ac-btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}.sd-hero .ac-btn.ghost:hover{background:rgba(255,255,255,.22)}
+.sd-hero .ac-btn:not(.ghost):not(.danger):not(.ok){background:#fff;color:var(--navy2);border-color:#fff}
+.sd-tabs{margin-bottom:calc(var(--u) * 1);padding:0;background:transparent}
+.sd-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:calc(var(--u) * 1)}
+@media (max-width:1000px){.sd-grid{grid-template-columns:1fr}}
+.sd-col{display:flex;flex-direction:column;gap:calc(var(--u) * 1)}
+.sd-sec .ac-card-h{display:flex;justify-content:space-between;align-items:center}
+.sd-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u) * 12),1fr));gap:calc(var(--u) * .9) calc(var(--u) * 1.2)}
+.sd-kv.one{grid-template-columns:1fr}.sd-kv .wide{grid-column:1/-1}
+.sd-kv small{display:block;color:var(--mut);font-size:calc(var(--u) * .78);margin-bottom:2px}.sd-kv b{font-weight:600;word-break:break-word}
+.sd-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u) * 13),1fr));gap:calc(var(--u) * .8)}
+.sd-fields label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:calc(var(--u) * .86)}.sd-fields .wide{grid-column:1/-1}
+.sd-save{display:flex;justify-content:flex-end;gap:calc(var(--u) * .5);margin-top:calc(var(--u) * 1)}
+.sd-bar{height:10px;border-radius:99px;background:#e2edf7;overflow:hidden;margin-bottom:calc(var(--u) * .7)}.sd-bar i{display:block;height:100%;border-radius:99px;transition:width .5s}.sd-bar i.ok{background:#10b981}.sd-bar i.warn{background:#f59e0b}
+.sd-missing{list-style:none;margin:calc(var(--u) * .5) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sd-missing button{border:1px solid #fde68a;background:var(--warn-bg);color:var(--warn);padding:4px 11px;border-radius:99px;font:inherit;font-size:calc(var(--u) * .82);font-weight:600;cursor:pointer}.sd-missing button:hover{background:#fef3c7}
+.sd-printhead{display:none}
+@media print{
+    body *{visibility:hidden}
+    .sd-print,.sd-print *{visibility:visible}
+    .sd-print{position:absolute;left:0;top:0;width:100%;padding:0 12mm}
+    .sd-noprint{display:none!important}
+    .sd-printhead{display:flex;justify-content:space-between;border-bottom:2px solid #0b2545;padding-bottom:6px;margin-bottom:10px;font-size:13px}
+    .sd-hero{background:#fff!important;color:#000!important;box-shadow:none;border:1px solid #999}.sd-hero p,.sd-hero h1{color:#000}.sd-ring{display:none}
+    .ac-card{break-inside:avoid;box-shadow:none}
+}

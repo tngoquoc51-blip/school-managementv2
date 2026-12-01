@@ -1,0 +1,86 @@
+/* Khóa sổ kỳ kế toán – tiền tố cs-  (dùng biến màu .pd của khu Kế toán) */
+.cs{min-width:0}
+.cs .pd-btn.sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+.cs code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#eef4fa;padding:1px 6px;border-radius:5px;word-break:break-all}
+.cs-nav{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.cs-nav a{padding:10px 16px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none!important}
+.cs-nav a:hover{color:var(--pri)}.cs-nav a.on{color:var(--pri);border-bottom-color:var(--pri)}
+.cs-two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin:16px 0;align-items:start}.cs-two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cs .pd-card{margin-bottom:0}.cs-two .pd-card,.cs>.pd-card{margin-bottom:16px}
+.cs-tool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.cs-tool .pd-in{flex:1 1 170px;max-width:260px}
+.cs-chk{display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--mut);cursor:pointer}
+.cs-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;color:var(--mut);font-size:13px}
+.cs-legend{display:inline-flex;gap:10px;align-items:center;font-size:12.5px}.cs-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}.cs-legend .c{background:#64748b}.cs-legend .o{background:#0ea5e9}.cs-legend .e{background:#e11d48}
+/* dòng thời gian */
+.cs-fy{margin-bottom:18px}.cs-fy:last-child{margin-bottom:0}.cs-fy-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.cs-fy-h span{color:var(--mut);font-size:13px}
+.cs-line{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;position:relative}
+.cs-line::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--line);z-index:0}
+.cs-tile{position:relative;z-index:1;flex:0 0 118px;display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s;color:var(--ink)}
+.cs-tile:hover{transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(3,105,161,.5)}.cs-tile:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.cs-tile .m{font-size:17px;font-weight:800;color:var(--navy)}.cs-tile .st{font-size:11.5px;font-weight:700;color:var(--mut)}.cs-tile .v{font-size:13px;font-weight:700;margin-top:4px}
+.cs-tile em{position:absolute;top:-8px;right:8px;font-style:normal;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;background:var(--err)}.cs-tile em.g{background:var(--ok)}
+.cs-tile.closed{background:#f1f5f9;border-color:#cbd5e1}.cs-tile.closed .m{color:#475569}
+.cs-tile.ongoing{border-color:#7dd3fc;background:#f0f9ff}.cs-tile.ready{border-color:#6ee7b7;background:#ecfdf5}.cs-tile.overdue{border-color:#fda4af;background:#fff1f2}.cs-tile.overdue .st{color:var(--err)}
+.cs-ready{display:flex;gap:16px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:16px}
+.cs-ready .ring{--p:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pri2) calc(var(--p)*1%),#e6eef7 0);position:relative;flex:none}
+.cs-ready .ring::before{content:'';position:absolute;inset:7px;background:#fff;border-radius:50%}.cs-ready .ring b{position:relative;font-size:15px;color:var(--navy)}
+.cs-ready p{margin:2px 0 0;color:var(--mut)}
+.cs-fp{font-size:12.5px}
+/* kiểm tra */
+.cs-checks{list-style:none;margin:0;padding:0}.cs-checks li{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:13px 18px;border-bottom:1px solid #eaf1f8;align-items:start}.cs-checks li:last-child{border:0}
+.cs-checks .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;background:var(--ok)}.cs-checks .warn .ic{background:var(--amber)}.cs-checks .err .ic{background:var(--err)}
+.cs-checks b{display:block}.cs-checks p{margin:2px 0 0;color:var(--mut);font-size:13px}.cs-checks .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+/* số liệu */
+.cs-bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}.cs-bars li{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center}.cs-bars .l small{display:block}.cs-bars .t{height:10px;background:#e8f0f8;border-radius:5px;overflow:hidden}.cs-bars .t span{display:block;height:100%;border-radius:5px}.cs-bars b{text-align:right}
+.cs-cols{display:flex;gap:4px;align-items:flex-end;height:170px;padding-top:6px}.cs-cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0}.cs-cols .c span{display:block;background:linear-gradient(180deg,#38bdf8,#0369a1);border-radius:4px 4px 1px 1px}.cs-cols small{text-align:center;font-size:10.5px}
+.cs-bridge{display:grid;gap:2px}.cs-bridge .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}.cs-bridge .plus b{color:var(--warn)}.cs-bridge .minus b{color:var(--ok)}
+.cs-bridge .total{border:0;border-top:2px solid var(--navy);margin-top:4px;padding-top:12px;font-size:16px;font-weight:800;color:var(--navy)}
+/* nhật ký, modal, form */
+.cs-log{list-style:none;margin:0;padding:0}.cs-log li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:11px 16px;border-bottom:1px solid #eaf1f8;align-items:start;font-size:13.5px}.cs-log li:last-child{border:0}.cs-log small{display:block}
+.cs-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.cs-sum div{background:var(--soft);border-radius:12px;padding:10px 12px}.cs-sum b{display:block;font-size:16px;color:var(--navy)}.cs-sum small,.cs-sum em{font-style:normal;color:var(--mut);font-size:12px}
+.cs-warns{border:1px solid #fde68a;background:var(--warn-bg);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:8px}.cs-warns label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.cs-warns input{margin-top:4px}
+.cs-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.cs-void{opacity:.55}
+.cs-save{margin:0 0 16px}
+.cs-toggle{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.cs-toggle input{position:absolute;opacity:0}.cs-toggle .sw{flex:none;width:42px;height:24px;border-radius:99px;background:#cbd5e1;position:relative;transition:background .2s;margin-top:2px}
+.cs-toggle .sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.cs-toggle input:checked+.sw{background:var(--pri2)}.cs-toggle input:checked+.sw::after{transform:translateX(18px)}
+.cs-toggle input:focus-visible+.sw{outline:3px solid #7dd3fc;outline-offset:2px}.cs-toggle input:disabled+.sw{opacity:.55}.cs-toggle small{display:block;color:var(--mut)}
+/* biên bản in */
+.cs-print{display:none}
+@media print{
+    body *{visibility:hidden}.cs-print,.cs-print *{visibility:visible}
+    .cs-print{display:block;position:absolute;left:0;top:0;width:100%;padding:18mm 16mm;color:#000;font:13px/1.5 'Times New Roman',serif;background:#fff}
+    .cs-print .hd{display:flex;justify-content:space-between;text-align:center;font-size:12px}.cs-print h1{text-align:center;font-size:19px;margin:18px 0 4px}.cs-print .c{text-align:center;margin:0 0 12px}
+    .cs-print h3{font-size:14px;margin:14px 0 4px}.cs-print table{width:100%;border-collapse:collapse}.cs-print td{border:1px solid #000;padding:4px 8px}.cs-print .n{text-align:right}.cs-print .t td{font-weight:700}
+    .cs-print .fp{margin-top:10px;font-size:12px}.cs-print .sign{display:flex;justify-content:space-around;text-align:center;margin-top:40px;min-height:110px}
+}
+@media (max-width:1000px){.cs-two,.cs-two.even{grid-template-columns:1fr}.cs-form{grid-template-columns:1fr}.cs-bars li{grid-template-columns:100px 1fr 70px}}
+@media (max-width:640px){.cs-checks li{grid-template-columns:28px 1fr}.cs-checks .r{grid-column:2;justify-content:flex-start}.cs-sum{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cs *{transition:none!important}}
+
+/* ===== Bước tiếp theo + Bản đồ khóa sổ (ma trận năm học × tháng) ===== */
+.cs-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:stretch}
+.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:0!important}
+.cs-next{border-radius:18px;padding:20px 22px;color:#fff;display:flex;flex-direction:column;gap:8px;background:linear-gradient(135deg,#0f3a5c 0%,#0369a1 100%);box-shadow:0 14px 30px -18px rgba(3,105,161,.8)}
+.cs-next.go{background:linear-gradient(135deg,#065f46 0%,#059669 100%)}.cs-next.done{background:linear-gradient(135deg,#334155 0%,#475569 100%)}
+.cs-next .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.cs-next h2{margin:0;font-size:23px;line-height:1.25}.cs-next p{margin:0;opacity:.92;max-width:62ch}.cs-next small{opacity:.8}
+.cs-prog{height:8px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:6px}.cs-prog span{display:block;height:100%;background:#fff;border-radius:5px;transition:width .5s}
+.cs-next .acts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.cs-next .pd-btn{background:#fff;color:#0f3a5c;border-color:#fff}.cs-next .pd-btn:hover{filter:none;background:#f0f9ff}
+.cs-next .steps{display:inline-flex;gap:6px;align-items:center}.cs-next .steps i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4)}.cs-next .steps i.on{background:#fff;color:#0f3a5c}.cs-next .steps em{font-style:normal;opacity:.8}
+.cs-legend{display:inline-flex;gap:6px 12px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}.cs-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:-6px}
+.cs-legend .c{background:#94a3b8}.cs-legend .r{background:#10b981}.cs-legend .w{background:#f59e0b}.cs-legend .e{background:#e11d48}.cs-legend .o{background:#0ea5e9}
+.cs-mx{overflow-x:auto;padding-bottom:4px}.cs-mx>div{display:grid;grid-template-columns:128px repeat(12,minmax(64px,1fr));gap:6px;min-width:900px}
+.cs-mx .mx-h{margin-bottom:6px}.cs-mx .mx-h b{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
+.cs-mx .mx-row{margin-bottom:6px}.cs-mx .mx-l{display:flex;flex-direction:column;justify-content:center}.cs-mx .mx-l b{color:var(--navy)}.cs-mx .mx-l small{color:var(--mut)}
+.mx-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.mx-c:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(3,105,161,.55)}.mx-c:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.mx-c .ic{font-size:13px;line-height:1}.mx-c .v{font-size:12px;font-weight:700}
+.mx-c em{position:absolute;top:-7px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--err);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center}
+.mx-c.empty{cursor:default;background:repeating-linear-gradient(45deg,#f8fafc,#f8fafc 6px,#f1f5f9 6px,#f1f5f9 12px);border-style:dashed;color:#94a3b8}.mx-c.empty:hover{transform:none;box-shadow:none}
+.mx-c.closed{background:#f1f5f9;border-color:#cbd5e1;color:#475569}.mx-c.ongoing{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+.mx-c.ready{background:#ecfdf5;border-color:#6ee7b7;color:#047857}.mx-c.waiting{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.mx-c.overdue{background:#fff1f2;border-color:#fda4af;color:#be123c}
+.cs-hint{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
+@media (max-width:1000px){.cs-top{grid-template-columns:1fr}}

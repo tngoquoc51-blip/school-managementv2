@@ -1,0 +1,39 @@
+/* Thời khóa biểu – bổ sung cho exams.css (dùng chung bộ ex-*) */
+.tt-sub { display: inline-flex; gap: 4px; padding: 5px; border-radius: 14px; background: var(--ex-soft); border: 1px solid var(--ex-line); }
+.tt-sub button { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; color: var(--ex-mut); font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+.tt-sub button.on { background: var(--ex-card); color: var(--ex-pri); box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+.tt-wrap { overflow-x: auto; border: 1px solid var(--ex-line); border-radius: 16px; background: var(--ex-card); }
+.tt-grid { width: 100%; border-collapse: separate; border-spacing: 6px; min-width: 860px; }
+.tt-grid th { font-size: 14px; font-weight: 800; padding: 10px 6px; color: var(--ex-ink2); }
+.tt-grid th small { display: block; color: var(--ex-mut); font-weight: 600; font-size: 12.5px; }
+.tt-grid td.p { width: 110px; text-align: center; vertical-align: middle; font-weight: 800; font-size: 15px; background: var(--ex-soft); border-radius: 12px; }
+.tt-grid td.p small { display: block; color: var(--ex-mut); font-weight: 600; font-size: 12.5px; }
+.tt-cell { width: 100%; min-height: 78px; border-radius: 12px; border: 1.5px dashed var(--ex-line); background: transparent; padding: 8px 10px; text-align: left; cursor: pointer; font-family: inherit; color: var(--ex-ink); display: flex; flex-direction: column; gap: 2px; justify-content: center; transition: .12s; }
+.tt-cell:hover { border-color: var(--ex-pri); transform: translateY(-1px); }
+.tt-cell.f { border-style: solid; border-color: transparent; }
+.tt-cell b { font-size: 15px; line-height: 1.25; } .tt-cell small { color: var(--ex-mut); font-size: 12.5px; }
+.tt-cell.dirty { box-shadow: 0 0 0 2px var(--ex-warn); } .tt-cell.over { box-shadow: 0 0 0 2px var(--ex-pri); } .tt-cell.dim { opacity: .35; }
+.tt-cell.bad { box-shadow: 0 0 0 2px var(--ex-err); }
+.tt-cell.ro { cursor: default; } .tt-cell.ro:hover { transform: none; border-color: transparent; }
+.tt-plus { color: var(--ex-mut); font-size: 22px; text-align: center; }
+.tt-brush { display: flex; flex-direction: column; gap: 8px; }
+.tt-brush button { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--ex-line); background: var(--ex-card); cursor: pointer; font-family: inherit; color: var(--ex-ink); transition: .12s; }
+.tt-brush button:hover { border-color: var(--ex-pri); } .tt-brush button.on { border-color: var(--ex-pri); background: var(--ex-pri-soft); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ex-pri) 22%, transparent); }
+.tt-brush b { font-size: 14.5px; } .tt-brush small { color: var(--ex-mut); font-size: 12.5px; grid-column: 1 / -1; }
+.tt-q { font-weight: 800; font-size: 13.5px; padding: 2px 9px; border-radius: 99px; }
+.tt-q.ok { background: var(--ex-ok-soft); color: var(--ex-ok); } .tt-q.low { background: var(--ex-warn-soft); color: var(--ex-warn); } .tt-q.high { background: var(--ex-err-soft); color: var(--ex-err); }
+.tt-pick { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; }
+.tt-pick button { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--ex-line); background: var(--ex-card); cursor: pointer; font-family: inherit; color: var(--ex-ink); text-align: left; }
+.tt-pick button:hover:not(:disabled) { border-color: var(--ex-pri); } .tt-pick button:disabled { opacity: .45; cursor: not-allowed; }
+.tt-pick small { color: var(--ex-mut); display: block; }
+.tt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; margin: 3px 6px 3px 0; }
+.tt-trow { display: grid; grid-template-columns: 1fr 60px; gap: 10px; align-items: center; }
+.tt-two { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+.tt-pr { display: grid; grid-template-columns: 70px 1fr 1fr auto; gap: 12px; align-items: center; padding: 8px 0; }
+.tt-pr b { font-size: 15.5px; }
+@media (max-width: 980px) { .tt-two { grid-template-columns: 1fr; } .tt-pr { grid-template-columns: 60px 1fr 1fr; } }
+
+/* chip bấm được (dùng chung kiểu với trang Điểm danh) */
+.at-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 99px; font-weight: 700; font-size: 14px; background: var(--ex-pri-soft); color: var(--ex-pri); cursor: pointer; border: 0; font-family: inherit; }
+.at-chip.red { background: var(--ex-err-soft); color: var(--ex-err); }
+.at-chip:hover { filter: brightness(1.05); }

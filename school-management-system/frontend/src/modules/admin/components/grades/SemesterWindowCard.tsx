@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '../ui/Icons';
 import { ConfirmDialog } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { gradeService } from '../../services/gradeService';
 import type { GradeWindow } from '../../types/grades';
 import { fmtDateTime } from '../classes/shared';
+import ExpiryPicker from '@/modules/academic/grades/ExpiryPicker';
 
 interface Props {
     win: GradeWindow;
@@ -33,24 +35,73 @@ function useCountdown(target: string | null) {
     return `Còn ${m} phút`;
 }
 
+/** Bộ đếm ngược riêng: chỉ nó tự vẽ lại mỗi giây, không làm giật hộp thoại bên trong thẻ. */
+function Countdown({ target }: { target: string }) {
+    const text = useCountdown(target);
+    return text ? <span className="a-badge warn">⏱ {text}</span> : null;
+}
+
+
+/**
+ * Hộp thoại mở nhập điểm — render THẲNG ra document.body (portal), tự giữ state riêng.
+ * Không nằm trong thẻ học kỳ nên không bị hiệu ứng hover/transform của thẻ và không bị vẽ lại theo trang => hết giật.
+ */
+function OpenDialog({ semester, busy, onClose, onSubmit }: { semester: number; busy: boolean; onClose: () => void; onSubmit: (closesAt: string, note: string) => void }) {
+    const [closesAt, setClosesAt] = useState('');
+    const [note, setNote] = useState('');
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        setReady(true);
+        const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+        window.addEventListener('keydown', h);
+        return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', h); };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    if (!ready) return null;
+    const btn: any = { height: 42, padding: '0 20px', borderRadius: 12, border: '1.5px solid #dbe5f1', background: '#fff', color: '#0a2540', fontWeight: 700, fontSize: 14, cursor: 'pointer' };
+    return createPortal(
+        <div onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(8,24,48,.6)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: '8vh 16px', overflowY: 'auto' }}>
+            <div role="dialog" aria-modal="true" style={{ width: 'min(540px,100%)', background: '#fff', color: '#0a2540', borderRadius: 22, boxShadow: '0 40px 90px -30px rgba(8,24,48,.7)', fontFamily: 'inherit' }}>
+                <div style={{ display: 'flex', gap: 12, padding: '20px 24px 14px', borderBottom: '1px solid #e4ebf4' }}>
+                    <div style={{ flex: 1 }}>
+                        <h3 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Mở nhập điểm học kỳ {semester}</h3>
+                        <p style={{ margin: '4px 0 0', fontSize: 14, color: '#6a7d96' }}>Giáo viên sẽ nhập/sửa điểm được ngay sau khi mở</p>
+                    </div>
+                    <button type="button" onClick={onClose} aria-label="Đóng" style={{ ...btn, height: 38, width: 38, padding: 0, fontSize: 18 }}>×</button>
+                </div>
+                <div style={{ display: 'grid', gap: 18, padding: '18px 24px' }}>
+                    <ExpiryPicker label="Tự động khóa lúc" value={closesAt} onChange={setClosesAt} />
+                    <label style={{ display: 'grid', gap: 6, fontSize: 12, fontWeight: 800, color: '#6a7d96', textTransform: 'uppercase', letterSpacing: '.04em' }}>Ghi chú
+                        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="VD: Mở nhập điểm giữa kỳ" style={{ height: 42, borderRadius: 10, border: '1.5px solid #dbe5f1', padding: '0 12px', fontSize: 14, fontWeight: 500, textTransform: 'none', letterSpacing: 0, color: '#0a2540', boxSizing: 'border-box', width: '100%' }} />
+                    </label>
+                </div>
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', padding: '14px 24px', borderTop: '1px solid #e4ebf4', background: '#f5f8fc', borderRadius: '0 0 22px 22px' }}>
+                    <button type="button" style={btn} onClick={onClose}>Hủy</button>
+                    <button type="button" disabled={busy} onClick={() => onSubmit(closesAt, note.trim())} style={{ ...btn, background: 'linear-gradient(135deg,#0b6fc2,#0f4c81)', borderColor: '#0f4c81', color: '#fff', opacity: busy ? .7 : 1 }}>{busy ? 'Đang mở…' : 'Mở nhập điểm'}</button>
+                </div>
+            </div>
+        </div>,
+        document.body
+    );
+}
+
 /** Thẻ công tắc khóa/mở nhập điểm cho 1 học kỳ — hành động trung tâm của cả module. */
 export function SemesterWindowCard({ win, yearId, onChanged, onManageExceptions }: Props) {
     const toast = useToast();
     const isOpen = win.status === 'open';
-    const countdown = useCountdown(isOpen ? win.closes_at : null);
     const [busy, setBusy] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState<'open' | 'close' | null>(null);
-    const [closesAt, setClosesAt] = useState('');
     const [note, setNote] = useState('');
 
     const exMultiClass = useMemo(() => new Set(win.exceptions.map((e) => e.class_id)).size, [win.exceptions]);
 
-    const doOpen = async () => {
+    const doOpen = async (closesAt: string, noteOpen: string) => {
         setBusy(true);
         try {
-            await gradeService.open(yearId, win.semester, closesAt || null, note || null);
+            await gradeService.open(yearId, win.semester, closesAt || null, noteOpen || null);
             toast.success(`Đã mở nhập điểm học kỳ ${win.semester}`, closesAt ? `Tự động khóa lúc ${new Date(closesAt).toLocaleString('vi-VN')}` : 'Giáo viên có thể nhập/sửa điểm ngay bây giờ.');
-            setConfirmOpen(null); setClosesAt(''); setNote(''); onChanged();
+            setConfirmOpen(null); onChanged();
         } catch (e: any) { toast.error('Không thể mở kỳ nhập điểm', e?.response?.data?.message || 'Đã xảy ra lỗi.'); } finally { setBusy(false); }
     };
 
@@ -77,7 +128,7 @@ export function SemesterWindowCard({ win, yearId, onChanged, onManageExceptions 
             <div className="g-win-body">
                 <div className="g-win-status-row">
                     <span className={`a-badge ${isOpen ? 'ok' : 'dng'}`}><i className="dot" />{isOpen ? 'Đang mở nhập điểm' : 'Đang khóa nhập điểm'}</span>
-                    {isOpen && countdown && <span className="a-badge warn">⏱ {countdown}</span>}
+                    {isOpen && win.closes_at && <Countdown target={win.closes_at} />}
                 </div>
 
                 <div className="g-win-meta">
@@ -110,23 +161,7 @@ export function SemesterWindowCard({ win, yearId, onChanged, onManageExceptions 
                 onConfirm={doClose} onClose={() => setConfirmOpen(null)}
             />
 
-            {confirmOpen === 'open' && (
-                <div className="a-ov" onMouseDown={(e) => e.target === e.currentTarget && setConfirmOpen(null)}>
-                    <div className="a-modal sm">
-                        <div className="a-modal-h"><div style={{ flex: 1 }}><h3>Mở nhập điểm học kỳ {win.semester}</h3><p>Giáo viên sẽ nhập/sửa điểm được ngay sau khi mở</p></div>
-                            <button className="a-icon-btn" onClick={() => setConfirmOpen(null)}><Icon name="x" /></button></div>
-                        <div className="a-modal-b" style={{ display: 'grid', gap: 14, paddingTop: 8 }}>
-                            <div className="a-field"><label>Tự động khóa lúc (không bắt buộc)</label>
-                                <input type="datetime-local" className="a-input" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
-                                <span className="hint">Để trống nếu muốn tự tay khóa, không giới hạn thời gian.</span></div>
-                            <div className="a-field"><label>Ghi chú</label>
-                                <input className="a-input" placeholder="VD: Mở nhập điểm giữa kỳ" value={note} onChange={(e) => setNote(e.target.value)} /></div>
-                        </div>
-                        <div className="a-modal-f"><button className="a-btn" onClick={() => setConfirmOpen(null)}>Hủy</button>
-                            <button className="a-btn pri" onClick={doOpen} disabled={busy}>{busy && <span className="a-spin" />} Mở nhập điểm</button></div>
-                    </div>
-                </div>
-            )}
+            {confirmOpen === 'open' && <OpenDialog semester={win.semester} busy={busy} onClose={() => setConfirmOpen(null)} onSubmit={doOpen} />}
         </div>
     );
 }

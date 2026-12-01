@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Homeroom\HomeroomLeaveController;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Api\AccountantController;
 use App\Http\Controllers\Api\Admin\UserController;
@@ -60,6 +61,7 @@ use Modules\Academic\Middleware\AcademicStaff;
 use App\Http\Controllers\Api\Bgh\PlanController;
 use App\Http\Controllers\Api\Bgh\PlanExtraController;
 use App\Http\Controllers\Api\Bgh\PlanTaskController;
+use App\Http\Controllers\Api\Bgh\HrController;
 use App\Http\Controllers\Api\Admin\AdminSubjectController;
 use Modules\Logs\Middleware\BghAccess;
 use App\Http\Controllers\Api\TeacherAttendanceController;
@@ -73,6 +75,7 @@ use App\Http\Controllers\Api\HomeroomAwardController;
 use App\Http\Controllers\Api\HomeroomReportController;
 use App\Http\Controllers\Api\Admin\AdminFinanceController as C;
 use App\Http\Middleware\AdminAccess;
+use App\Http\Controllers\Api\Academic\ReportHubController;
 use App\Http\Controllers\Api\AdminFinanceController;
 use App\Http\Controllers\Api\Teacher\LessonLogController;
 use App\Http\Controllers\Api\BghApprovalCenterController;
@@ -81,6 +84,12 @@ use App\Http\Controllers\Api\ObservationController;
 use App\Http\Controllers\Api\TeacherLessonPlanController;
 use App\Http\Controllers\Api\LessonPlanReviewController;
 use Modules\Discipline\Controllers\DisciplineController;
+use App\Http\Controllers\Api\Bgh\MeetingController;
+use App\Http\Controllers\Api\Bgh\StudentHubController;
+use App\Http\Controllers\Api\Budget\BudgetController;
+use App\Http\Controllers\Api\Academic\StudentHubController as AcademicStudentHubController;
+use App\Http\Controllers\Api\Teacher\TeacherDashboardController;
+
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 // Đăng nhập hệ thống (Sanctum / admin…)
@@ -140,8 +149,10 @@ Route::prefix('v1/accountant')->group(function () {
     Route::get('/students/search', [AccountantController::class, 'searchStudent']);
 
     // Cài đặt kế toán (module Accountant: /api/v1/accountant/settings/...)
-    require base_path('Modules/Accountant/Routes/api.php');
-});
+        // Cài đặt kế toán (module Accountant: /api/v1/accountant/settings/...)
+        require base_path('Modules/Accountant/Routes/api.php');
+
+    });
 
 //    Controller tự kiểm tra token và vai trò quản trị. URL: /api/v1/admin/subjects...
 Route::prefix('admin/subjects')->controller(AdminSubjectController::class)->group(function () {
@@ -267,6 +278,16 @@ Route::prefix('admin/data-hub')->middleware(['auth:sanctum', \App\Http\Middlewar
 // ===== Dự giờ & Đánh giá giáo viên (/api/v1/evaluations/...) =====
 Route::prefix('v1/evaluations')->group(function () {
     require base_path('Modules/Evaluations/Routes/api.php');
+});
+
+// ===== Bảo hiểm y tế học sinh =====
+Route::prefix('v1/insurance')->group(function () {
+    require base_path('Modules/Insurance/Routes/api.php');
+});
+
+// ===== Lớp học của Ban Giám hiệu (/bgh/classes) =====
+Route::prefix('v1/bgh/classes')->middleware(NoticeAccess::class)->group(function () {
+    require base_path('Modules/BghClasses/Routes/api.php');
 });
 
 // Cổng học sinh cũ (Sanctum)
@@ -422,6 +443,18 @@ Route::prefix('gv')->group(function () {
         Route::put('students/{code}', [AcademicApiController::class, 'updateStudent']);
         Route::post('students/{code}/reset-password', [AcademicApiController::class, 'resetStudentPassword'])->middleware('throttle:30,1');
 
+// Hồ sơ học sinh (Giáo vụ): /api/gv/student-hub/...
+Route::prefix('student-hub')->controller(AcademicStudentHubController::class)->group(function () {
+    Route::get('stats', 'stats');
+    Route::get('list', 'list');
+    Route::get('export', 'export')->middleware('throttle:20,1');
+    Route::post('create', 'create')->middleware('throttle:30,1');
+    Route::post('bulk', 'bulk')->middleware('throttle:20,1');
+    Route::get('{code}/overview', 'overview')->where('code', '[A-Za-z0-9]+');
+    Route::post('{code}/lock', 'lock')->where('code', '[A-Za-z0-9]+');
+    Route::post('{code}/transfer', 'transfer')->where('code', '[A-Za-z0-9]+');
+});
+
         Route::get('profile-requests', [AcademicApiController::class, 'requests']);
         Route::post('profile-requests/{id}/review', [AcademicApiController::class, 'reviewRequest']);
 
@@ -434,6 +467,19 @@ Route::prefix('gv')->group(function () {
         Route::get('grades', [AcademicApiController::class, 'grades']);
         Route::get('promotion', [AcademicApiController::class, 'promotion']);
         Route::get('reports', [AcademicApiController::class, 'reports']);
+                // ----- Báo cáo thống kê (Giáo vụ) – URL: /api/gv/reports-hub/... -----
+                Route::prefix('reports-hub')->controller(ReportHubController::class)->group(function () {
+                    Route::get('meta', 'meta');
+                    Route::get('overview', 'overview');
+                    Route::get('classes', 'classes');
+                    Route::get('classes/{id}', 'classDetail')->whereNumber('id');
+                    Route::get('subjects', 'subjects');
+                    Route::get('ranking', 'ranking');
+                    Route::get('attention', 'attention');
+                    Route::post('follow', 'followAdd')->middleware('throttle:60,1');
+                    Route::post('follow/{id}/done', 'followDone')->whereNumber('id');
+                    Route::delete('follow/{id}', 'followDelete')->whereNumber('id');
+                });
 
 
 
@@ -509,6 +555,18 @@ Route::prefix('gv')->group(function () {
                         Route::post('{id}/items', [TeacherLessonPlanController::class, 'lpItemStore'])->whereNumber('id');
                         Route::post('{id}/reorder', [TeacherLessonPlanController::class, 'lpReorder'])->whereNumber('id');
                     });
+
+                    // Dashboard giáo viên: /api/gv/teacher/dash/...
+                    Route::prefix('dash')->controller(TeacherDashboardController::class)->group(function () {
+                        Route::get('summary', 'summary');
+                        Route::get('class/{id}', 'classDetail')->whereNumber('id');
+                        Route::get('todos', 'todos');
+                        Route::post('todos', 'todoStore')->middleware('throttle:60,1');
+                        Route::post('todos/{id}/toggle', 'todoToggle')->whereNumber('id');
+                        Route::delete('todos/{id}', 'todoDestroy')->whereNumber('id');
+                        Route::post('notices/{id}/read', 'noticeRead')->whereNumber('id');
+                    });
+
             Route::get('me', [TeacherPortalController::class, 'profile']);
             Route::get('assignments', [TeacherPortalController::class, 'assignments']);
             Route::get('assignments/{id}', [TeacherPortalController::class, 'assignment'])->whereNumber('id');
@@ -517,6 +575,24 @@ Route::prefix('gv')->group(function () {
             Route::get('homeroom/students/{id}', [TeacherPortalController::class, 'student'])->whereNumber('id');
             Route::get('homeroom/leaves', [TeacherPortalController::class, 'leaves']);
             Route::post('homeroom/leaves/{id}/review', [TeacherPortalController::class, 'reviewLeave'])->whereNumber('id')->middleware('throttle:60,1');
+
+
+             // ----- Duyệt đơn xin nghỉ (GVCN) – URL: /api/gv/teacher/homeroom/lv/... -----
+             Route::prefix('homeroom/lv')->controller(HomeroomLeaveController::class)->group(function () {
+                 Route::get('overview', 'overview');
+                 Route::get('calendar', 'calendar');
+                 Route::get('students', 'students');
+                 Route::post('bulk', 'bulk')->middleware('throttle:30,1');
+                 Route::get('/', 'index');
+                 Route::post('/', 'store')->middleware('throttle:60,1');
+                 Route::get('{id}', 'show')->whereNumber('id');
+                 Route::post('{id}/review', 'review')->whereNumber('id')->middleware('throttle:60,1');
+                 Route::post('{id}/cancel', 'cancel')->whereNumber('id');
+                 Route::post('{id}/reopen', 'reopen')->whereNumber('id');
+             });
+
+            // Giáo án – URL: /api/gv/teacher/lesson-notes/...
+            Route::prefix('lesson-notes')->group(base_path('Modules/LessonNotes/Routes/api.php'));
 
             // Sổ đầu bài – URL: /api/gv/teacher/lesson-log/...
             Route::prefix('lesson-log')->controller(LessonLogController::class)->group(function () {
@@ -737,55 +813,59 @@ Route::prefix('gv/monitor')->middleware(MonitorAccess::class)->group(function ()
 });
 
 // ===== Thông báo của Ban Giám hiệu: token nhân viên (HT / PHT / Quản trị), hoặc demo-token khi APP_ENV=local =====
-Route::prefix('gv/notices')->middleware(NoticeAccess::class)->group(function () {
-    Route::get('overview', [GvNoticeController::class, 'overview']);
-    Route::get('meta', [GvNoticeController::class, 'meta']);
-    Route::get('stats', [GvNoticeController::class, 'stats']);
-    Route::post('audience', [GvNoticeController::class, 'audiencePreview']);
-    Route::get('settings', [GvNoticeController::class, 'settingsGet']);
-    Route::put('settings', [GvNoticeController::class, 'settingsUpdate']);
-    Route::get('templates', [GvNoticeController::class, 'templates']);
-    Route::post('templates', [GvNoticeController::class, 'templateStore']);
-    Route::put('templates/{id}', [GvNoticeController::class, 'templateUpdate'])->whereNumber('id');
-    Route::delete('templates/{id}', [GvNoticeController::class, 'templateDelete'])->whereNumber('id');
-    Route::get('lessons', [GvAttendanceController::class, 'lessonsIndex']);
-    Route::post('lessons/reopen', [GvAttendanceController::class, 'lessonReopen'])->middleware('throttle:60,1');
-    Route::post('templates/{id}/use', [GvNoticeController::class, 'templateUse'])->whereNumber('id');
-    Route::get('/', [GvNoticeController::class, 'index']);
-    Route::post('/', [GvNoticeController::class, 'store'])->middleware('throttle:60,1');
-    Route::get('{id}', [GvNoticeController::class, 'show'])->whereNumber('id');
-    Route::put('{id}', [GvNoticeController::class, 'update'])->whereNumber('id');
-    Route::delete('{id}', [GvNoticeController::class, 'destroy'])->whereNumber('id');
-    Route::post('{id}/action', [GvNoticeController::class, 'act'])->whereNumber('id')->middleware('throttle:60,1');
-    Route::get('{id}/reads', [GvNoticeController::class, 'reads'])->whereNumber('id');
-    Route::get('{id}/unread', [GvNoticeController::class, 'unread'])->whereNumber('id');
-    Route::get('{id}/export', [GvNoticeController::class, 'export'])->whereNumber('id');
-});
+foreach (['gv/notices', 'v1/gv/notices'] as $noticesPfx) {
+    Route::prefix($noticesPfx)->middleware(NoticeAccess::class)->group(function () {
+        Route::get('overview', [GvNoticeController::class, 'overview']);
+        Route::get('meta', [GvNoticeController::class, 'meta']);
+        Route::get('stats', [GvNoticeController::class, 'stats']);
+        Route::post('audience', [GvNoticeController::class, 'audiencePreview']);
+        Route::get('settings', [GvNoticeController::class, 'settingsGet']);
+        Route::put('settings', [GvNoticeController::class, 'settingsUpdate']);
+        Route::get('templates', [GvNoticeController::class, 'templates']);
+        Route::post('templates', [GvNoticeController::class, 'templateStore']);
+        Route::put('templates/{id}', [GvNoticeController::class, 'templateUpdate'])->whereNumber('id');
+        Route::delete('templates/{id}', [GvNoticeController::class, 'templateDelete'])->whereNumber('id');
+        Route::get('lessons', [GvAttendanceController::class, 'lessonsIndex']);
+        Route::post('lessons/reopen', [GvAttendanceController::class, 'lessonReopen'])->middleware('throttle:60,1');
+        Route::post('templates/{id}/use', [GvNoticeController::class, 'templateUse'])->whereNumber('id');
+        Route::get('/', [GvNoticeController::class, 'index']);
+        Route::post('/', [GvNoticeController::class, 'store'])->middleware('throttle:60,1');
+        Route::get('{id}', [GvNoticeController::class, 'show'])->whereNumber('id');
+        Route::put('{id}', [GvNoticeController::class, 'update'])->whereNumber('id');
+        Route::delete('{id}', [GvNoticeController::class, 'destroy'])->whereNumber('id');
+        Route::post('{id}/action', [GvNoticeController::class, 'act'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::get('{id}/reads', [GvNoticeController::class, 'reads'])->whereNumber('id');
+        Route::get('{id}/unread', [GvNoticeController::class, 'unread'])->whereNumber('id');
+        Route::get('{id}/export', [GvNoticeController::class, 'export'])->whereNumber('id');
+    });
+}
 
 // ===== Chuyên cần của Ban Giám hiệu (/bgh/attendance): cùng quyền với Thông báo (HT / PHT / Quản trị) =====
-Route::prefix('gv/ca')->middleware(NoticeAccess::class)->group(function () {
-    Route::get('meta', [GvAttendanceController::class, 'meta']);
-    Route::get('overview', [GvAttendanceController::class, 'overview']);
-    Route::get('day', [GvAttendanceController::class, 'day']);
-    Route::post('mark', [GvAttendanceController::class, 'mark'])->middleware('throttle:60,1');
-    Route::post('day/clear', [GvAttendanceController::class, 'dayClear'])->middleware('throttle:30,1');
-    Route::get('classes', [GvAttendanceController::class, 'classesIndex']);
-    Route::get('students', [GvAttendanceController::class, 'studentsIndex']);
-    Route::get('students/lookup', [GvAttendanceController::class, 'studentLookup']);
-    Route::get('students/{id}', [GvAttendanceController::class, 'studentShow'])->whereNumber('id');
-    Route::get('leaves', [GvAttendanceController::class, 'leavesIndex']);
-    Route::post('leaves', [GvAttendanceController::class, 'leaveStore'])->middleware('throttle:60,1');
-    Route::post('leaves/{id}/action', [GvAttendanceController::class, 'leaveAction'])->whereNumber('id')->middleware('throttle:60,1');
-    Route::get('alerts', [GvAttendanceController::class, 'alerts']);
-    Route::get('cases', [GvAttendanceController::class, 'casesIndex']);
-    Route::post('cases', [GvAttendanceController::class, 'caseStore'])->middleware('throttle:60,1');
-    Route::put('cases/{id}', [GvAttendanceController::class, 'caseUpdate'])->whereNumber('id');
-    Route::get('report', [GvAttendanceController::class, 'report']);
-    Route::get('report/export', [GvAttendanceController::class, 'export']);
-    Route::get('history', [GvAttendanceController::class, 'history']);
-    Route::get('settings', [GvAttendanceController::class, 'settingsGet']);
-    Route::put('settings', [GvAttendanceController::class, 'settingsUpdate']);
-});
+foreach (['gv/ca', 'v1/gv/ca'] as $caPfx) {
+    Route::prefix($caPfx)->middleware(NoticeAccess::class)->group(function () {
+        Route::get('meta', [GvAttendanceController::class, 'meta']);
+        Route::get('overview', [GvAttendanceController::class, 'overview']);
+        Route::get('day', [GvAttendanceController::class, 'day']);
+        Route::post('mark', [GvAttendanceController::class, 'mark'])->middleware('throttle:60,1');
+        Route::post('day/clear', [GvAttendanceController::class, 'dayClear'])->middleware('throttle:30,1');
+        Route::get('classes', [GvAttendanceController::class, 'classesIndex']);
+        Route::get('students', [GvAttendanceController::class, 'studentsIndex']);
+        Route::get('students/lookup', [GvAttendanceController::class, 'studentLookup']);
+        Route::get('students/{id}', [GvAttendanceController::class, 'studentShow'])->whereNumber('id');
+        Route::get('leaves', [GvAttendanceController::class, 'leavesIndex']);
+        Route::post('leaves', [GvAttendanceController::class, 'leaveStore'])->middleware('throttle:60,1');
+        Route::post('leaves/{id}/action', [GvAttendanceController::class, 'leaveAction'])->whereNumber('id')->middleware('throttle:60,1');
+        Route::get('alerts', [GvAttendanceController::class, 'alerts']);
+        Route::get('cases', [GvAttendanceController::class, 'casesIndex']);
+        Route::post('cases', [GvAttendanceController::class, 'caseStore'])->middleware('throttle:60,1');
+        Route::put('cases/{id}', [GvAttendanceController::class, 'caseUpdate'])->whereNumber('id');
+        Route::get('report', [GvAttendanceController::class, 'report']);
+        Route::get('report/export', [GvAttendanceController::class, 'export']);
+        Route::get('history', [GvAttendanceController::class, 'history']);
+        Route::get('settings', [GvAttendanceController::class, 'settingsGet']);
+        Route::put('settings', [GvAttendanceController::class, 'settingsUpdate']);
+    });
+}
 
 // ===== Kế hoạch của Ban Giám hiệu (/bgh/plans): cùng quyền với Thông báo (HT / PHT / Quản trị) =====
 Route::prefix('gv/plans')->middleware(NoticeAccess::class)->group(function () {
@@ -810,10 +890,98 @@ Route::prefix('gv/plans')->middleware(NoticeAccess::class)->group(function () {
     Route::post('{id}/links', [PlanExtraController::class, 'addLink'])->whereNumber('id');
 });
 
+
+// ===== Giáo án của Ban Giám hiệu (/bgh/lesson-notes): /api/gv/ln/... =====
+Route::prefix('gv/ln')->middleware(NoticeAccess::class)->group(base_path('Modules/LessonNotes/Routes/bgh.php'));
+
+// ===== Học sinh của Ban Giám hiệu (/bgh/students) =====
+Route::prefix('gv/bgh-students')->middleware(NoticeAccess::class)->group(function () {
+        Route::post('{id}/reset-password', [StudentHubController::class, 'resetPassword'])->whereNumber('id')->middleware('throttle:30,1');
+        Route::post('{id}/account', [StudentHubController::class, 'account'])->whereNumber('id');
+    Route::get('meta', [StudentHubController::class, 'meta']);
+    Route::get('alumni', [StudentHubController::class, 'alumni']);
+    Route::post('graduate', [StudentHubController::class, 'graduate'])->middleware('throttle:10,1');
+    Route::get('/', [StudentHubController::class, 'index']);
+    Route::post('/', [StudentHubController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('{id}', [StudentHubController::class, 'show'])->whereNumber('id');
+    Route::put('{id}', [StudentHubController::class, 'update'])->whereNumber('id');
+    Route::delete('{id}', [StudentHubController::class, 'destroy'])->whereNumber('id');
+    Route::post('{id}/move', [StudentHubController::class, 'move'])->whereNumber('id');
+});
+
+Route::prefix('gv/meetings')->middleware(NoticeAccess::class)->group(function () {
+    Route::get('/', [MeetingController::class, 'index']);
+    Route::get('options', [MeetingController::class, 'options']);
+    Route::get('stats', [MeetingController::class, 'stats']);
+    Route::get('actions', [MeetingController::class, 'actions']);
+    Route::post('conflicts', [MeetingController::class, 'conflicts']);
+    Route::post('/', [MeetingController::class, 'store'])->middleware('throttle:60,1');
+
+    // phần tử con theo id của chính nó (đặt trước các route {id})
+    Route::put('attendees/{aid}', [MeetingController::class, 'updateAttendee'])->whereNumber('aid');
+    Route::delete('attendees/{aid}', [MeetingController::class, 'deleteAttendee'])->whereNumber('aid');
+    Route::put('agenda/{aid}', [MeetingController::class, 'updateAgenda'])->whereNumber('aid');
+    Route::delete('agenda/{aid}', [MeetingController::class, 'deleteAgenda'])->whereNumber('aid');
+    Route::put('actions/{aid}', [MeetingController::class, 'updateAction'])->whereNumber('aid');
+    Route::delete('actions/{aid}', [MeetingController::class, 'deleteAction'])->whereNumber('aid');
+
+    Route::get('{id}', [MeetingController::class, 'show'])->whereNumber('id');
+    Route::put('{id}', [MeetingController::class, 'update'])->whereNumber('id');
+    Route::delete('{id}', [MeetingController::class, 'destroy'])->whereNumber('id');
+    Route::post('{id}/duplicate', [MeetingController::class, 'duplicate'])->whereNumber('id');
+    Route::post('{id}/transition', [MeetingController::class, 'transition'])->whereNumber('id');
+    Route::post('{id}/reschedule', [MeetingController::class, 'reschedule'])->whereNumber('id');
+    Route::post('{id}/notify', [MeetingController::class, 'notify'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::post('{id}/notes', [MeetingController::class, 'note'])->whereNumber('id');
+    Route::post('{id}/attendees', [MeetingController::class, 'addAttendee'])->whereNumber('id');
+    Route::post('{id}/attendance', [MeetingController::class, 'attendance'])->whereNumber('id');
+    Route::post('{id}/agenda', [MeetingController::class, 'addAgenda'])->whereNumber('id');
+    Route::put('{id}/minutes', [MeetingController::class, 'minutes'])->whereNumber('id');
+    Route::post('{id}/actions', [MeetingController::class, 'addAction'])->whereNumber('id');
+});
+
+// ===== Nhân sự của Ban Giám hiệu (/bgh/staff): /api/gv/hr/... (HT / PHT / Quản trị) =====
+Route::prefix('gv/hr')->middleware(NoticeAccess::class)->group(function () {
+    Route::get('options', [HrController::class, 'options']);
+    Route::get('stats', [HrController::class, 'stats']);
+    Route::get('departments', [HrController::class, 'departments']);
+    Route::get('workload', [HrController::class, 'workload']);
+    Route::get('contracts', [HrController::class, 'contracts']);
+    Route::get('leaves', [HrController::class, 'leaves']);
+    Route::get('evaluations', [HrController::class, 'evaluations']);
+    Route::post('sync', [HrController::class, 'sync'])->middleware('throttle:10,1');
+    Route::get('employees', [HrController::class, 'index']);
+    Route::post('employees', [HrController::class, 'store'])->middleware('throttle:60,1');
+
+    // phần tử con theo id của chính nó (đặt trước các route employees/{id})
+    Route::post('contracts/{cid}/renew', [HrController::class, 'renewContract'])->whereNumber('cid');
+    Route::post('contracts/{cid}/terminate', [HrController::class, 'terminateContract'])->whereNumber('cid');
+    Route::post('leaves/{lid}/review', [HrController::class, 'reviewLeave'])->whereNumber('lid');
+    Route::post('leaves/{lid}/cancel', [HrController::class, 'cancelLeave'])->whereNumber('lid');
+    Route::get('leaves/{lid}/substitutes', [HrController::class, 'substitutes'])->whereNumber('lid');
+    Route::put('certs/{cid}', [HrController::class, 'updateCert'])->whereNumber('cid');
+    Route::delete('certs/{cid}', [HrController::class, 'deleteCert'])->whereNumber('cid');
+    Route::delete('evaluations/{vid}', [HrController::class, 'deleteEvaluation'])->whereNumber('vid');
+    Route::delete('records/{rid}', [HrController::class, 'deleteRecord'])->whereNumber('rid');
+
+    Route::get('employees/{id}', [HrController::class, 'show'])->whereNumber('id');
+    Route::put('employees/{id}', [HrController::class, 'update'])->whereNumber('id');
+    Route::delete('employees/{id}', [HrController::class, 'destroy'])->whereNumber('id');
+    Route::post('employees/{id}/status', [HrController::class, 'status'])->whereNumber('id');
+    Route::post('employees/{id}/notes', [HrController::class, 'note'])->whereNumber('id');
+    Route::post('employees/{id}/contracts', [HrController::class, 'addContract'])->whereNumber('id');
+    Route::post('employees/{id}/leaves', [HrController::class, 'addLeave'])->whereNumber('id');
+    Route::post('employees/{id}/certs', [HrController::class, 'addCert'])->whereNumber('id');
+    Route::post('employees/{id}/evaluations', [HrController::class, 'saveEvaluation'])->whereNumber('id');
+    Route::post('employees/{id}/records', [HrController::class, 'addRecord'])->whereNumber('id');
+});
+
+
 // ===== Khu Kế toán: Đợt thu / Kỳ thu =====
 // ===== Thi đua của Ban Giám hiệu (/bgh/rewards): /api/gv/rewards/... =====
 Route::prefix('gv/rewards')->group(base_path('Modules/Rewards/Routes/api.php'));
 // ===== Sổ đầu bài (GVCN): /api/gv/lesson-log/... =====
+Route::prefix('gv/academic-track')->group(base_path('Modules/AcademicTrack/Routes/api.php'));
 Route::prefix('gv/lesson-log')->group(base_path('Modules/LessonLog/Routes/api.php'));
 Route::prefix('kt')->group(function () {
     Route::post('login', [FeePeriodController::class, 'login'])->middleware('throttle:20,1');
@@ -894,10 +1062,30 @@ Route::prefix('kt')->group(function () {
             Route::put('templates/{id}', [FeeReminderController::class, 'saveTemplate'])->whereNumber('id');
             Route::post('templates/{id}/toggle', [FeeReminderController::class, 'toggleTemplate'])->whereNumber('id');
             Route::post('batches/{id}/mark-sent', [FeeReminderController::class, 'markSent'])->whereNumber('id');
-            Route::post('batches/{id}/cancel', [FeeReminderController::class, 'cancel'])->whereNumber('id');
-        });
-    });
-});
+                       Route::post('batches/{id}/cancel', [FeeReminderController::class, 'cancel'])->whereNumber('id');
+                   });
+
+                   // ----- Dự toán ngân sách -----
+                   Route::prefix('budget')->group(function () {
+                       Route::get('meta', [BudgetController::class, 'meta']);
+                       Route::get('overview', [BudgetController::class, 'overview']);
+                       Route::get('revenue', [BudgetController::class, 'revenue']);
+                       Route::get('plan', [BudgetController::class, 'plan']);
+                       Route::post('plan', [BudgetController::class, 'createPlan'])->middleware('throttle:20,1');
+                       Route::put('plan/{id}', [BudgetController::class, 'updatePlan'])->whereNumber('id');
+                       Route::post('plan/{id}/transition', [BudgetController::class, 'transition'])->whereNumber('id')->middleware('throttle:30,1');
+                       Route::post('plan/{id}/lines', [BudgetController::class, 'lineSave'])->whereNumber('id');
+                       Route::put('plan/{id}/lines/{line}', [BudgetController::class, 'lineSave'])->whereNumber('id')->whereNumber('line');
+                       Route::delete('plan/{id}/lines/{line}', [BudgetController::class, 'lineDelete'])->whereNumber('id')->whereNumber('line');
+                       Route::get('plan/{id}/expenses', [BudgetController::class, 'expenses'])->whereNumber('id');
+                       Route::post('plan/{id}/expenses', [BudgetController::class, 'expenseSave'])->whereNumber('id')->middleware('throttle:60,1');
+                       Route::put('plan/{id}/expenses/{eid}', [BudgetController::class, 'expenseSave'])->whereNumber('id')->whereNumber('eid');
+                       Route::delete('plan/{id}/expenses/{eid}', [BudgetController::class, 'expenseDelete'])->whereNumber('id')->whereNumber('eid');
+                       Route::post('plan/{id}/expenses/{eid}/decide', [BudgetController::class, 'expenseDecide'])->whereNumber('id')->whereNumber('eid')->middleware('throttle:60,1');
+                       Route::get('plan/{id}/log', [BudgetController::class, 'log'])->whereNumber('id');
+                   });
+               });
+           });
 
 /* ===== (ĐÃ TẮT) Khối finance cũ – trùng đường dẫn với khối mới bên dưới =====
 // /api/admin/finance/...  – Học phí & Tài chính (cổng Admin). Nạp từ routes/api.php.
@@ -1058,6 +1246,19 @@ foreach (['admin/finance', 'v1/admin/finance'] as $financePrefix) {
 // ===== Admin: Nhật ký hệ thống (/admin/logs) =====
 require __DIR__ . '/system_logs.php';
 
+// ===== GVCN: Danh sách học sinh (/homeroom/students) =====
+require __DIR__ . '/homeroom_class.php';
+require __DIR__ . '/homeroom_notice.php';
+require __DIR__ . '/homeroom_class.php';
+require __DIR__ . '/homeroom_notice.php';
+require __DIR__ . '/student_homeroom_notice.php';
+require base_path('Modules/AdminExam/Routes/admin.php');
+require base_path('Modules/AdminAttendance/Routes/admin.php');
+require base_path('Modules/AdminTimetable/Routes/admin.php');
+require base_path('Modules/AcademicContact/Routes/inbox_x.php');
+require base_path('routes/bgh_documents.php');
+require base_path('routes/academic_classes.php');
+require __DIR__ . '/academic_notices.php';
 // ===== Cổng Giáo viên chủ nhiệm (frontend gọi /api/teacher/homeroom/...) =====
 Route::prefix('teacher')->middleware(StaffToken::class)->group(function () {
     Route::get('homeroom/dashboard', [TeacherPortalController::class, 'dashboard']);
@@ -1196,11 +1397,59 @@ Route::prefix('v1/homeroom/emulation')->middleware(StaffToken::class)
     Route::prefix('v1/gv/teacher/exams')->middleware(StaffToken::class)
         ->group(base_path('Modules/TeacherExam/Routes/api.php'));
 
+
+    // ===== THÊM MỚI: Nhập điểm (Giáo viên): /api/v1/gv/teacher/grades/... =====
+    Route::prefix('v1/gv/teacher/grades')->middleware(StaffToken::class)
+        ->group(base_path('Modules/TeacherGrade/Routes/api.php'));
+
+    // ===== THÊM MỚI: Giáo vụ/BGH duyệt yêu cầu mở khóa: /api/v1/academic/grade-unlock-requests =====
+    Route::prefix('v1/academic/grade-unlock-requests')
+        ->group(base_path('Modules/TeacherGrade/Routes/admin.php'));
+
+
+    // ===== Giáo án: /api/v1/gv/teacher/lesson-notes/... và /api/v1/gv/ln/... =====
+    Route::prefix('v1/gv/teacher/lesson-notes')->middleware(StaffToken::class)
+        ->group(base_path('Modules/LessonNotes/Routes/api.php'));
+    Route::prefix('v1/gv/ln')->middleware(NoticeAccess::class)
+        ->group(base_path('Modules/LessonNotes/Routes/bgh.php'));
+
 // ===== Danh mục hệ thống (Catalog): /api/v1/catalog/... =====
 Route::prefix('v1/catalog')->group(base_path('Modules/Catalog/Routes/api.php'));
 
 // ===== Cài đặt hệ thống (Admin Settings): /api/v1/setting/... =====
 Route::prefix('v1/setting')->middleware(['auth:sanctum'])->group(base_path('Modules/Setting/Routes/api.php'));
+
+// ===== Cài đặt hệ thống (Admin Settings): /api/v1/setting/... =====
+Route::prefix('v1/setting')->middleware(['auth:sanctum'])->group(base_path('Modules/Setting/Routes/api.php'));
+
+// ===== Báo cáo thống kê (admin/reports) → /api/v1/statistics/... =====
+Route::prefix('v1/statistics')
+    ->middleware(['auth:sanctum'])
+    ->group(base_path('Modules/Statistics/Routes/api.php'));
+
+    // ===== Báo cáo chuyên môn (GV bộ môn) → /api/v1/teacher-report/... =====
+    Route::prefix('v1/teacher-report')
+        ->group(base_path('Modules/TeacherReport/Routes/api.php'));
+
+Route::prefix('v1/bgh/delegations')
+    ->group(base_path('Modules/ApprovalDelegation/Routes/api.php'));
+// ===== Nhận xét & hạnh kiểm (GVCN) → /api/v1/homeroom/conduct/... =====
+Route::prefix('v1/homeroom/conduct')
+    ->group(base_path('Modules/HrConduct/Routes/api.php'));
+
+Route::prefix('v1/academic/grade-center')
+    ->group(base_path('Modules/GradeCenter/Routes/api.php'));
+
+// ===== Học lực lớp (GVCN) → /api/v1/gv/academic-track/... =====
+Route::prefix('v1/gv/academic-track')
+    ->middleware([StaffToken::class])
+    ->group(base_path('Modules/AcademicTrack/Routes/api.php'));
+
+Route::prefix('gv/academic-track')
+    ->middleware([StaffToken::class])
+    ->group(base_path('Modules/AcademicTrack/Routes/api.php'));
+
+// ===== Sơ đồ & Sĩ số lớp (GVCN / BGH): /api/v1/homeroom/seating/... =====
 
 // ===== Sơ đồ & Sĩ số lớp (GVCN / BGH): /api/v1/homeroom/seating/... =====
 Route::prefix('v1')->group(base_path('Modules/HrSeating/Routes/seating.php'));
@@ -1225,7 +1474,7 @@ Route::prefix('discipline')->middleware('auth:sanctum')->group(function () {
     Route::post('records/{id}/cancel', [DisciplineController::class, 'cancel'])->whereNumber('id');
 
     Route::get('students/search', [DisciplineController::class, 'studentSearch']);
-    Route::get('students/{id}', [DisciplineController::class, 'studentProfile'])->whereNumber('id');
+    Route::get('students/{id}/profile', [DisciplineController::class, 'studentProfile'])->whereNumber('id');
     Route::post('students/{id}/apply-conduct', [DisciplineController::class, 'applyConduct'])->whereNumber('id');
 
     Route::get('commendations', [DisciplineController::class, 'commendations']);
@@ -1249,12 +1498,147 @@ Route::prefix('discipline')->middleware('auth:sanctum')->group(function () {
     Route::get('export', [DisciplineController::class, 'export']);
 });
 
+// ========== NHẬT KÝ HOẠT ĐỘNG (Kế toán) ==========
+Route::prefix('v1/accountantaudit')
+    ->group(base_path('Modules/AccountantAudit/Routes/api.php'));
+
+// ========== NHẬT KÝ HOẠT ĐỘNG (Kế toán) ==========
+Route::prefix('v1/accountantaudit')
+    ->group(base_path('Modules/AccountantAudit/Routes/api.php'));
+
+// ========== HỌC BỔNG & HỖ TRỢ (Kế toán) ==========
+Route::prefix('v1/scholarship')
+    ->group(base_path('Modules/Scholarship/Routes/api.php'));
+
+// ========== TÀI SẢN & VẬT TƯ (Kế toán) ==========
+Route::prefix('v1/assets')->group(base_path('Modules/Assets/Routes/api.php'));
+
+// ===== THÊM MỚI: Hoàn trả (Kế toán): /api/v1/kt/refunds/... =====
+Route::prefix('v1/kt/refunds')->middleware(FeeStaffToken::class)
+    ->group(base_path('Modules/Refund/Routes/api.php'));
+
 // ===== Tự nhận cả /api/xxx lẫn /api/v1/xxx =====
 // ===== Module Roster – Học sinh / Lớp học (admin) =====
 // Frontend: /api/roster/... và /api/v1/roster/...
 Route::prefix('roster')->group(base_path('Modules/Roster/Routes/api.php'));
 Route::prefix('v1/roster')->group(base_path('Modules/Roster/Routes/api.php'));
-// Dùng Route::any (mọi phương thức GET/POST/PUT/DELETE) và đặt CUỐI file. Frontend gọi thiếu hoặc thừa "/v1" thì vẫn chạy, không còn lỗi "The route ... could not be found".
+
+
+// ===== Module NoticeCenter – Trung tâm Thông báo + Theo dõi học lực (admin) =====
+// Frontend: /api/notice-center/... và /api/v1/notice-center/...
+Route::prefix('notice-center')->group(base_path('Modules/NoticeCenter/Routes/api.php'));
+Route::prefix('v1/notice-center')->group(base_path('Modules/NoticeCenter/Routes/api.php'));
+
+// ===== Dashboard Admin (số liệu thật toàn trường) → /api/v1/dashboard/... =====
+Route::prefix('v1/dashboard')
+    ->middleware(['auth:sanctum'])
+    ->group(base_path('Modules/Dashboard/Routes/api.php'));
+
+// ===== Dashboard Ban giám hiệu (số liệu thật) → /api/gv/bgh-dash/... =====
+Route::prefix('gv/bgh-dash')
+    ->middleware(NoticeAccess::class)
+    ->group(base_path('Modules/BghDashboard/Routes/api.php'));
+
+// ===== Module Cashbook – Sổ quỹ tiền (kế toán) =====
+// Frontend: /api/cashbook/... và /api/v1/cashbook/...
+Route::prefix('cashbook')->group(base_path('Modules/Cashbook/Routes/api.php'));
+Route::prefix('v1/cashbook')->group(base_path('Modules/Cashbook/Routes/api.php'));
+
+// ===== Module FinReport – Báo cáo thu chi (kế toán) → /api/v1/finreport/... =====
+Route::prefix('v1/finreport')->middleware(FeeStaffToken::class)
+    ->group(base_path('Modules/FinReport/Routes/api.php'));
+
+// ===== Dashboard Admin (số liệu thật toàn trường) → /api/v1/dashboard/... =====
+Route::prefix('v1/dashboard')
+    ->middleware(['auth:sanctum'])
+    ->group(base_path('Modules/Dashboard/Routes/api.php'));
+
+// ===== Khóa sổ kỳ kế toán (Kế toán) → /api/kt/closing/... =====
+Route::prefix('kt/closing')
+    ->middleware(FeeStaffToken::class)
+    ->group(base_path('Modules/AccountingClose/Routes/api.php'));
+
+// ===== Liên hệ phụ huynh (Giáo viên chủ nhiệm) → /api/v1/homeroom/contact/... =====
+Route::prefix('v1')->group(base_path('Modules/HrContact/Routes/contact.php'));
+
+// Dùng Route::any (mọi phương thức GET/POST/PUT/DELETE) và đặt CUỐI file. Frontend gọi thiếu hoặc thừa "/v1" thì vẫn chạy, ...
+
+// ===== Hồ sơ tài chính học sinh + Hóa đơn / Biên lai điện tử (module Finance) =====
+Route::prefix('v1/finance')->middleware(FeeStaffToken::class)
+    ->group(base_path('Modules/Finance/Routes/api.php'));
+
+// Tra cứu hóa đơn công khai cho phụ huynh (không cần đăng nhập)
+Route::get('v1/finance/public/invoice-verify', [\Modules\Finance\Controllers\InvoiceController::class, 'verify'])
+    ->middleware('throttle:30,1');
+
+// ===== Alias cho frontend kế toán: /api/finance/invoices/... =====
+Route::prefix('finance/invoices')->middleware(FeeStaffToken::class)->controller(\App\Http\Controllers\Api\AdminFinanceController::class)->group(function () {
+    Route::get('meta', 'meta');
+    Route::get('/', 'invoices');
+    Route::get('{id}', 'invoice')->whereNumber('id');
+    Route::post('{id}/cancel', 'invoiceCancel')->whereNumber('id')->middleware('throttle:30,1');
+    Route::post('{id}/pay', 'invoicePay')->whereNumber('id')->middleware('throttle:30,1');
+});
+
+Route::prefix('v1/finance/invoices')->middleware(FeeStaffToken::class)->controller(\App\Http\Controllers\Api\AdminFinanceController::class)->group(function () {
+    Route::get('meta', 'meta');
+    Route::get('/', 'invoices');
+    Route::get('{id}', 'invoice')->whereNumber('id');
+    Route::post('{id}/cancel', 'invoiceCancel')->whereNumber('id')->middleware('throttle:30,1');
+    Route::post('{id}/pay', 'invoicePay')->whereNumber('id')->middleware('throttle:30,1');
+});
+Route::prefix('v1/competition')->middleware('api')->group(base_path('Modules/Competition/Routes/api.php'));
+// Dashboard Kế toán (module AccDash) – /api/v1/accdash/...
+Route::prefix('v1/accdash')->middleware('api')->group(base_path('Modules/AccDash/Routes/api.php'));
+// Phiếu chi + Hoàn trả học phí (/api/v1/accountant/vouchers, /refunds) – PHẢI đặt TRƯỚC route alias '{aliasPath}' bên dưới
+require base_path('routes/pc_vouchers.php');
+
+// Hồ sơ tài chính HS + Hoàn trả (module AccountantFinance)
+// Frontend gọi: /api/accountantfinance/... và /api/v1/accountantfinance/...
+Route::prefix('v1/accountantfinance')
+    ->group(base_path('Modules/AccountantFinance/Routes/api.php'));
+
+Route::prefix('accountantfinance')
+    ->group(base_path('Modules/AccountantFinance/Routes/api.php'));
+
+// ===== THÊM MỚI: Hồ sơ tài chính HS + Hoàn trả + Ngân hàng đối soát (module AccountantBilling) =====
+// Frontend gọi: /api/accountantbilling/... và /api/v1/accountantbilling/...
+Route::prefix('v1/accountantbilling')
+    ->group(base_path('Modules/AccountantBilling/Routes/api.php'));
+
+Route::prefix('accountantbilling')
+    ->group(base_path('Modules/AccountantBilling/Routes/api.php'));
+
+// Lương & Phụ cấp (module Payroll) – /api/v1/payroll/...
+Route::prefix('v1/payroll')->middleware('api')->group(base_path('Modules/Payroll/Routes/api.php'));
+
+// ===== Module ParentPortal – Cổng phụ huynh =====
+Route::prefix('parent-portal')->group(base_path('Modules/ParentPortal/Routes/api.php'));
+Route::prefix('v1/parent-portal')->group(base_path('Modules/ParentPortal/Routes/api.php'));
+
+// ===== Module ParentPortal – Cổng phụ huynh =====
+Route::prefix('parent-portal')->group(base_path('Modules/ParentPortal/Routes/api.php'));
+Route::prefix('v1/parent-portal')->group(base_path('Modules/ParentPortal/Routes/api.php'));
+
+Route::prefix('gv/assign')->middleware(StaffToken::class)
+    ->group(base_path('Modules/AcademicAssign/Routes/api.php'));
+
+    // ===== Thời khóa biểu của Giáo vụ (/academic/timetable): /api/gv/ttm/... =====
+    Route::prefix('gv/ttm')->middleware(StaffToken::class)
+        ->group(base_path('Modules/AcademicTimetable/Routes/api.php'));
+
+Route::prefix('promotion-center')->group(base_path('Modules/Promotion/Routes/api.php'));
+Route::prefix('v1/promotion-center')->group(base_path('Modules/Promotion/Routes/api.php'));
+
+Route::prefix('v1/examsched')->middleware('api')->group(base_path('Modules/ExamSched/Routes/api.php'));
+
+// ===== Hồ sơ tuyển sinh (Giáo vụ) – module AdmissionsDesk =====
+Route::prefix('v1/admissionsdesk')
+    ->group(base_path('Modules/AdmissionsDesk/Routes/api.php'));
+
+Route::prefix('admissionsdesk')
+    ->group(base_path('Modules/AdmissionsDesk/Routes/api.php'));
+
 Route::any('{aliasPath}', function (Request $r) {
     $rest = preg_replace('#^api/#', '', ltrim($r->path(), '/'));
     if ($r->headers->has('X-Api-Alias')) {
@@ -1276,6 +1660,10 @@ Route::any('{aliasPath}', function (Request $r) {
     return app()->handle($sub);
 })->where('aliasPath', '.*');
 // ===== Điểm danh GV bộ môn – frontend /teacher/attendance =====
+// ===== Alias khớp frontend Sổ đầu bài: /api/v1/gv/teacher/lesson-log/... =====
+Route::prefix('v1/gv/teacher/lesson-log')
+    ->middleware(StaffToken::class)
+       ->group(base_path('Modules/LessonLog/Routes/api.php'));
 // Khớp URL frontend: /api/v1/gv/teacher/att/...
 Route::prefix('v1/gv/teacher/att')->middleware(StaffToken::class)->group(function () {
     Route::get('today', [TeacherAttendanceController::class, 'overview']);

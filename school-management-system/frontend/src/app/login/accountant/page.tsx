@@ -180,8 +180,7 @@ export default function AccountantLoginPage() {
                             </form>
 
                             <p className="login-help">
-                                Tài khoản demo<br />
-                                <code>ketoan@thpt.edu.vn</code> <code>123456</code>
+
                             </p>
                         </div>
                     </div>

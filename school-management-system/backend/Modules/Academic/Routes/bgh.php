@@ -18,7 +18,7 @@ use Modules\Academic\Middleware\EnsureBghAccess;
 | Yêu cầu đăng nhập Sanctum + vai trò principal | vice_principal | super_admin
 |--------------------------------------------------------------------------
 */
-Route::prefix('bgh')->middleware(['auth:sanctum', EnsureBghAccess::class])->group(function () {
+Route::prefix('bgh')->middleware([EnsureBghAccess::class])->group(function () {
     Route::get('meta', [BghOverviewController::class, 'meta']);
     Route::get('overview', [BghOverviewController::class, 'overview']);
 

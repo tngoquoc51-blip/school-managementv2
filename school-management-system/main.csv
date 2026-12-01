@@ -12,3 +12,12 @@ git push github main
 cd D:\school-management\school-management-system\backend
 php artisan route:clear
 php artisan route:list --path=catalog/users
+
+cd D:\school-management\school-management-system\frontend
+npm run dev
+
+cd D:\school-management\school-management-system\backend
+php artisan serve
+
+php artisan config:clear
+php artisan cache:clear

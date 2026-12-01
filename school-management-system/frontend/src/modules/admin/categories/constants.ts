@@ -47,6 +47,7 @@ export const STATUS_FILTER: Option[] = [
 ];
 
 export const ENTITY_LABELS: Record<string, string> = {
+    notice: 'Thông báo',
     group: 'Nhóm danh mục',
     item: 'Mục danh mục',
     subject: 'Môn học',
@@ -59,6 +60,12 @@ export const ENTITY_LABELS: Record<string, string> = {
 };
 
 export const ACTION_LABELS: Record<string, { label: string; tone: 'success' | 'info' | 'danger' | 'violet' | 'warning' }> = {
+    send: { label: 'Gửi thông báo', tone: 'success' },
+    unschedule: { label: 'Hủy lịch gửi', tone: 'warning' },
+    recall: { label: 'Thu hồi', tone: 'danger' },
+    remind: { label: 'Nhắc lại', tone: 'info' },
+    sync: { label: 'Đồng bộ', tone: 'violet' },
+    follow: { label: 'Theo dõi', tone: 'info' },
     create: { label: 'Thêm mới', tone: 'success' },
     update: { label: 'Chỉnh sửa', tone: 'info' },
     delete: { label: 'Xóa', tone: 'danger' },

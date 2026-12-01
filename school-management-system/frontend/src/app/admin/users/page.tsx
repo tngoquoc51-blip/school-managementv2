@@ -345,7 +345,12 @@ export default function AdminUsersPage() {
         setLoading(true);
         setError('');
         try {
-            const res = await fetch(`${API}/admin/users`);
+            const res = await fetch(`${API}/admin/users`, {
+                headers: {
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+                },
+            });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

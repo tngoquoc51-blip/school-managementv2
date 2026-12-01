@@ -1,0 +1,28 @@
+/* Báo cáo chuyên môn — bổ sung cho settings.css + reports.css (.st-root) */
+.tr-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-radius:var(--st-r);color:#fff;
+    background:linear-gradient(135deg,#0b63ce,#0a4aa3 60%,#06b6d4);box-shadow:var(--st-shadow);margin-bottom:18px}
+.tr-hero .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5)}
+.tr-hero h2{margin:0;font-size:18px}
+.tr-hero p{margin:2px 0 0;opacity:.85;font-size:13px}
+.tr-hero .grow{flex:1;min-width:200px}
+.tr-hero select{border-radius:12px;border:0;padding:8px 12px;min-width:220px;color:#0f2742}
+.tr-ta{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--st-line);border-radius:14px;background:var(--st-card);color:var(--st-ink);font:inherit;resize:vertical;outline:none}
+.tr-ta:focus{border-color:var(--st-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-primary) 18%,transparent)}
+.tr-form{display:grid;gap:14px}
+.tr-form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tr-doc h4{margin:16px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--st-muted)}
+.tr-doc p{margin:0;white-space:pre-wrap;line-height:1.55}
+.tr-tl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tr-tl li{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start}
+.tr-tl i{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--st-primary)}
+.tr-tl small{color:var(--st-muted)}
+.tr-pill{display:inline-flex;gap:6px;align-items:center;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--st-line);background:var(--st-soft);color:var(--st-muted)}
+.tr-pill b{color:var(--st-ink)}
+.tr-stack{display:flex;gap:2px;height:10px;border-radius:99px;overflow:hidden;background:var(--st-line);min-width:110px}
+.tr-stack i{display:block;height:100%}
+.tr-lesson{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--st-soft);margin-bottom:8px}
+.tr-lesson .p{font-weight:800;color:var(--st-primary)}
+.tr-sc{font-variant-numeric:tabular-nums;text-align:center}
+.tr-sc.low{color:var(--st-bad);font-weight:700}
+.tr-sc.hi{color:var(--st-ok);font-weight:700}
+.tr-modal-wide .st-modal{max-width:980px;width:96vw}

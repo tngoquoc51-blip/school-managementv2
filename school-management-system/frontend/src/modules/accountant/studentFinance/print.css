@@ -1,0 +1,33 @@
+/* Đặt tại: frontend/src/modules/accountant/studentFinance/print.css – dùng cho trang in phiếu thu / bảng kê */
+.pr-root{background:#e8edf6;min-height:100vh;padding:20px;font:14px/1.55 'Times New Roman','Segoe UI',serif;color:#111}
+.pr-tools{max-width:820px;margin:0 auto 14px;display:flex;gap:8px;justify-content:flex-end;font-family:'Segoe UI',system-ui,sans-serif}
+.pr-tools button,.pr-tools a{border:0;border-radius:10px;padding:9px 18px;font-weight:600;cursor:pointer;background:#2563eb;color:#fff;text-decoration:none;font-size:14px}
+.pr-tools .alt{background:#fff;color:#12327a;border:1px solid #cbd5e8}
+.pr-paper{max-width:820px;margin:0 auto;background:#fff;padding:36px 44px;box-shadow:0 10px 40px rgba(11,31,77,.18);border-radius:4px}
+.pr-head{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #12327a;padding-bottom:12px;margin-bottom:14px}
+.pr-head h4{margin:0;text-transform:uppercase;font-size:15px}.pr-head small{display:block;color:#444}
+.pr-title{text-align:center;margin:10px 0 2px;font-size:24px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pr-sub{text-align:center;color:#444;margin-bottom:14px}
+.pr-tbl{width:100%;border-collapse:collapse;margin:10px 0}
+.pr-tbl th,.pr-tbl td{border:1px solid #888;padding:6px 8px;text-align:left}
+.pr-tbl th{background:#eef2fa}.pr-tbl .r{text-align:right}
+.pr-line{display:flex;gap:6px;margin:4px 0}.pr-line b{min-width:150px}
+.pr-money{font-size:18px;font-weight:700}
+.pr-sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:30px;gap:10px}
+.pr-sign div{min-height:110px}.pr-sign i{display:block;color:#555;font-size:12px}
+.pr-foot{margin-top:14px;color:#444;font-size:13px;font-style:italic;text-align:center}
+.pr-stamp{display:inline-block;border:3px solid #dc2626;color:#dc2626;padding:2px 14px;font-weight:700;transform:rotate(-8deg);border-radius:6px;letter-spacing:2px}
+@media print{
+    @page{size:A4;margin:12mm}
+    html,body{background:#fff!important}
+    .pr-root{background:#fff;padding:0}
+    .pr-tools{display:none!important}
+    .pr-paper{box-shadow:none;max-width:none;padding:0;border-radius:0}
+}
+
+/* Cổng in (PrintPortal): phủ kín màn hình, che khung menu của cổng Kế toán */
+#pr-portal{position:fixed;inset:0;z-index:2000;overflow:auto;background:#e8edf6}
+@media print{
+    body>*:not(#pr-portal){display:none!important}
+    #pr-portal{position:static;overflow:visible;background:#fff}
+}

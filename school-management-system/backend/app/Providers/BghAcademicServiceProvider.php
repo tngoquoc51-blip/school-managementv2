@@ -20,5 +20,6 @@ class BghAcademicServiceProvider extends ServiceProvider
         }
 
         Route::middleware('api')->prefix('api/v1/academic')->group($routes);
+        Route::middleware('api')->prefix('api/academic')->group($routes);
     }
 }

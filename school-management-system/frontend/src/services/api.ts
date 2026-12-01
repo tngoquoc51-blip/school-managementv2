@@ -23,9 +23,17 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    // Đọc token ở cả hai nơi: "Ghi nhớ đăng nhập" bật (localStorage) hoặc tắt (sessionStorage)
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-    if (token) config.headers.Authorization = `Bearer ${token}`;
+    // Đọc token từ các khoá lưu phổ biến: token, bgh_token, gv_token, staff_token
+    const token =
+      localStorage.getItem('token') ||
+      sessionStorage.getItem('token') ||
+      localStorage.getItem('bgh_token') ||
+      localStorage.getItem('gv_token') ||
+      localStorage.getItem('staff_token');
+    if (token && !config.headers?.Authorization) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });
@@ -36,8 +44,17 @@ api.interceptors.response.use(
     (res) => res,
     (err) => {
       if (typeof window !== 'undefined' && err?.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
-        localStorage.removeItem('token');
-        window.location.href = '/login';
+        const anyToken =
+          localStorage.getItem('token') ||
+          localStorage.getItem('gv_token') ||
+          localStorage.getItem('bgh_token') ||
+          localStorage.getItem('staff_token') ||
+          sessionStorage.getItem('token');
+        // Chỉ đăng xuất khi thực sự không còn token nào
+        if (!anyToken) {
+          const isBgh = window.location.pathname.startsWith('/bgh');
+          window.location.href = isBgh ? '/login/bgh' : '/login';
+        }
       }
       return Promise.reject(err);
     },

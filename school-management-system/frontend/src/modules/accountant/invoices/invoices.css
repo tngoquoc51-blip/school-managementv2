@@ -1,0 +1,24 @@
+/* Đặt tại: frontend/src/modules/accountant/invoices/invoices.css – bổ sung cho studentFinance.css (tiền tố iv-) */
+.iv-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:1100px){.iv-layout{grid-template-columns:1fr}}
+.iv-side{display:grid;gap:16px}
+.iv-sticky{position:sticky;top:16px}
+.iv-pick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer;background:#fff;transition:.12s}
+.iv-pick:hover{border-color:var(--blue);background:#f3f7ff}
+.iv-pick.on{border-color:var(--blue);background:#eaf1ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.iv-line{display:grid;grid-template-columns:minmax(160px,2fr) 70px 120px 110px 110px 34px;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:900px){.iv-line{grid-template-columns:1fr 1fr}}
+.iv-line .sf-in{width:100%}
+.iv-x{border:0;background:#fee2e2;color:#991b1b;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px}
+.iv-total{display:flex;justify-content:space-between;padding:6px 0}
+.iv-total.big{border-top:2px solid var(--navy2);margin-top:6px;padding-top:10px;font-size:18px;font-weight:700;color:var(--navy2)}
+.iv-verify{background:linear-gradient(135deg,#0b1f4d,#2563eb);color:#fff;border-radius:16px;padding:16px 18px}
+.iv-verify code{background:rgba(255,255,255,.16);padding:2px 8px;border-radius:6px;font-size:13px;word-break:break-all}
+.iv-verify .sf-btn{background:#fff;color:var(--navy2)}
+.iv-big{border-radius:20px;padding:26px;text-align:center}
+.iv-big.ok{background:#dcfce7;color:#166534}.iv-big.bad{background:#fee2e2;color:#991b1b}
+.iv-ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;font-size:32px;color:#fff;background:currentColor}
+.iv-ico span{color:#fff}
+.pr-stamp.ok{border-color:#16a34a;color:#16a34a}.pr-stamp.mut{border-color:#64748b;color:#64748b}
+.pr-verify{display:flex;gap:12px;border:1px dashed #888;padding:8px 12px;margin-top:12px;font-size:13px}
+.pr-page{page-break-after:always}.pr-page:last-child{page-break-after:auto}

@@ -405,3 +405,57 @@
     .nt-side { position: static; }
     .nt-detail { padding-left: 16px; }
 }
+/* ===== Kết nối dữ liệu thật: xác nhận, hạn, thông báo nhanh, tải ===== */
+.nt-stat.warn + .nt-stat.warn { background: rgba(252, 165, 165, 0.25); }
+.nt-flash {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1px solid;
+}
+.nt-flash.ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.nt-flash.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+.nt-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+.nt-pill.warn { background: #fef3c7; color: #b45309; }
+.nt-pill.ok { background: #d1fae5; color: #047857; }
+
+.nt-pre { white-space: pre-wrap; }
+.nt-meta {
+    margin: 8px 0 !important;
+    font-size: 13px !important;
+    color: var(--muted) !important;
+}
+.nt-meta.warn { color: #b45309 !important; }
+.nt-meta.ok { color: #047857 !important; }
+
+button.nt-btn-primary {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+button.nt-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.nt-retry { margin-top: 14px; }
+
+.nt-spin {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 10px;
+    border: 3px solid var(--line);
+    border-top-color: var(--sky);
+    border-radius: 50%;
+    animation: nt-rot 0.8s linear infinite;
+}
+@keyframes nt-rot { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+    .nt-hero-stats { width: 100%; }
+    .nt-stat { flex: 1; min-width: 0; }
+}

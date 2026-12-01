@@ -38,10 +38,12 @@ class HrSeatingAuth
         }
 
         if (! $staff && $token) {
-            $staff = DB::selectOne(
-                'SELECT a.id, a.username, a.full_name, a.role, a.status
-                 FROM sm_staff_tokens t JOIN sm_staff_accounts a ON a.id = t.staff_id
-                 WHERE (t.token = ? OR t.token_hash = ?) AND t.expires_at > NOW() LIMIT 1', [$token, $token]);
+            try {
+                $staff = DB::selectOne(
+                    'SELECT a.id, a.username, a.full_name, a.role, a.status
+                     FROM sm_staff_tokens t JOIN sm_staff_accounts a ON a.id = t.staff_id
+                     WHERE t.token_hash = ? AND t.expires_at > NOW() LIMIT 1', [$token]);
+            } catch (\Throwable $e) {}
         }
 
         if (! $staff && $token && class_exists(\Laravel\Sanctum\PersonalAccessToken::class)) {
