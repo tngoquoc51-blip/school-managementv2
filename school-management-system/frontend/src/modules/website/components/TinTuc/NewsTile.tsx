@@ -9,8 +9,9 @@ export default function NewsTile({ n, big = false }: { n: NewsItem; big?: boolea
     const href = n.slug ? `/tin-tuc/${n.slug}` : '/tin-tuc';
     return (
         <article className={`${s.tile} ${big ? s.tileBig : ''}`}>
-            <Link href={href} className={`${s.cover} ${s['tone_' + n.tone] ?? s.tone_a}`} aria-hidden="true" tabIndex={-1}>
-                <Icon name={n.kind === 'event' ? 'calendar' : 'book'} size={big ? 64 : 42} />
+            <Link href={href} className={`${s.cover} ${s['tone_' + n.tone] ?? s.tone_a} ${n.cover ? s.hasImg : ''}`} aria-hidden="true" tabIndex={-1}
+                  style={n.cover ? { backgroundImage: `url("${n.cover}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+                {!n.cover && <Icon name={n.kind === 'event' ? 'calendar' : 'book'} size={big ? 64 : 42} />}
                 <span className={s.kind}>{n.kind === 'event' ? 'Sự kiện' : 'Tin tức'}</span>
             </Link>
             <div className={s.tileBody}>

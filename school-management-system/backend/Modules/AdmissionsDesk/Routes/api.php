@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\AdmissionsDesk\Controllers\AdmissionController;
 use Modules\AdmissionsDesk\Controllers\AdmissionWorkController;
 use Modules\AdmissionsDesk\Controllers\OverviewController;
+use Modules\AdmissionsDesk\Controllers\SyncController;
 use Modules\AdmissionsDesk\Middleware\AdmissionsStaffAuth;
 
 /*
@@ -19,12 +20,14 @@ Route::middleware($read)->group(function () {
     Route::get('overview', [OverviewController::class, 'overview']);
     Route::get('tasks', [OverviewController::class, 'tasks']);
     Route::get('templates', [AdmissionWorkController::class, 'templates']);
+    Route::get('sync/preview', [SyncController::class, 'preview']);
     Route::get('admissions', [AdmissionController::class, 'index']);
     Route::get('admissions/export', [AdmissionController::class, 'export']);
     Route::get('admissions/{id}', [AdmissionController::class, 'show'])->whereNumber('id');
 });
 
 Route::middleware($write)->group(function () {
+    Route::post('sync', [SyncController::class, 'run']);
     Route::post('admissions', [AdmissionController::class, 'store']);
     Route::post('admissions/bulk', [AdmissionController::class, 'bulk']);
     Route::put('admissions/{id}', [AdmissionController::class, 'update'])->whereNumber('id');

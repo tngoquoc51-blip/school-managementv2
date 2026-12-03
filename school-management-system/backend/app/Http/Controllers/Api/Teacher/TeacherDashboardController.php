@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * Bảng dùng sẵn: sm_teachers, sm_classes, sm_class_subjects, sm_timetable, sm_periods, sm_enrollments,
  *   sm_students, sm_grades, sm_grade_windows, sm_att_lessons, sm_att_submissions, sm_lesson_logs,
- *   sm_lesson_plans, sm_homework, sm_leave_requests, sm_tt_requests, sm_nt_items, sm_nt_state,
+ *   sm_lesson_plans, sm_homework, sm_att_leaves, sm_tt_requests, sm_nt_items, sm_nt_state,
  *   sm_meetings, sm_meeting_attendees, sm_ev_observations, sm_conduct.
  * Bảng mới (tự tạo lần đầu): sm_tdash_todos.
  */
@@ -51,7 +51,7 @@ class TeacherDashboardController extends LessonAttendanceStaffController
         $admin = in_array($st->role ?? '', self::ADMIN, true);
         $tid = $isTeacher ? $own : ((int) $r->query('teacher_id', 0) ?: $own);
         abort_unless($tid > 0 || $admin, 403, 'Tài khoản này chưa được liên kết với giáo viên nào.');
-        abort_unless($tid > 0, 422, 'Tài khoản quản trị này chưa gắn với giáo viên nào. Hãy đăng nhập bằng tài khoản giáo viên.');
+        abort_unless($tid > 0, 422, 'Phiên đăng nhập hiện tại là tài khoản Giáo vụ / Ban giám hiệu, không phải tài khoản giáo viên. Hãy đăng xuất và đăng nhập lại bằng tài khoản giáo viên (nếu đang mở cổng Giáo vụ ở tab khác, hãy dùng cửa sổ ẩn danh).');
         return [$st, $tid];
     }
 
@@ -228,8 +228,8 @@ class TeacherDashboardController extends LessonAttendanceStaffController
         if ($homeroom) {
             $hids = array_map(fn ($h) => (int) $h->id, $homeroom);
             $inh = implode(',', array_fill(0, count($hids), '?'));
-            $q = DB::select("SELECT lr.id, lr.from_date, lr.to_date, lr.reason, lr.created_at, st.full_name, st.code, c.name class_name
-                FROM sm_leave_requests lr JOIN sm_students st ON st.id = lr.student_id
+            $q = DB::select("SELECT lr.id, lr.leave_type, lr.from_date, lr.to_date, lr.reason, lr.created_at, st.full_name, st.code, c.name class_name
+                FROM sm_att_leaves lr JOIN sm_students st ON st.id = lr.student_id
                 JOIN sm_enrollments e ON e.student_id = st.id AND e.school_year_id = ? JOIN sm_classes c ON c.id = e.class_id
                 WHERE lr.status = 'pending' AND e.class_id IN ($inh) ORDER BY lr.created_at DESC", array_merge([$year], $hids));
             $leaveCount = count($q); $leaves = array_slice($q, 0, 5);

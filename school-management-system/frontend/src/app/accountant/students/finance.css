@@ -2,7 +2,7 @@
 .fx-root{
     --bg:#f0f9ff; --bg2:#e0f2fe; --card:#ffffff; --card2:#f8fafc; --line:#bae6fd;
     --text:#0c4a6e; --muted:#64748b;
-    --brand:#0ea5e9; --brand2:#0284c7; --teal:#06b6d4;
+    --brand:#0b86c8; --brand2:#0b6aa8; --teal:#06b6d4;
     --ok:#059669; --ok-bg:#d1fae5; --warn:#d97706; --warn-bg:#fef3c7;
     --bad:#e11d48; --bad-bg:#ffe4e6; --info:#0284c7; --info-bg:#e0f2fe;
     --none:#94a3b8; --none-bg:#f1f5f9;
@@ -48,18 +48,18 @@
 /* ---- Sidebar ---- */
 .fx-side{width:264px;flex:none;background:linear-gradient(170deg,var(--side1),var(--side2));color:#dfe4ff;display:flex;flex-direction:column;padding:18px 14px;gap:6px;overflow:auto;transition:transform .25s}
 .fx-brand{display:flex;gap:12px;align-items:center;padding:6px 8px 16px}
-.fx-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6ee7d7,#6366f1);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px -6px rgba(99,102,241,.8)}
+.fx-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6ee7d7,#0b6aa8);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px -6px rgba(11,106,168,.8)}
 .fx-brand b{display:block;font-size:15px;color:#fff} .fx-brand small{opacity:.65;font-size:12px}
 .fx-nav-title{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.5;padding:14px 10px 4px}
 .fx-nav a,.fx-nav button.fx-link{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:12px;color:#cdd4ff;background:none;border:0;text-align:left;transition:.18s}
 .fx-nav a:hover,.fx-nav button.fx-link:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(2px)}
-.fx-nav a.on{background:linear-gradient(90deg,rgba(110,231,215,.22),rgba(99,102,241,.28));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.fx-nav a.on{background:linear-gradient(90deg,rgba(110,231,215,.22),rgba(11,106,168,.28));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .fx-nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);padding:1px 8px;border-radius:99px}
 .fx-nav .cnt.hot{background:#f43f5e;color:#fff}
 .fx-side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:12px;opacity:.75}
 
 /* ---- Main ---- */
-.fx-main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(1200px 500px at 85% -10%,rgba(99,102,241,.10),transparent 60%),var(--bg)}
+.fx-main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(1200px 500px at 85% -10%,rgba(11,106,168,.10),transparent 60%),var(--bg)}
 .fx-top{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:relative;z-index:5}
 .fx-burger{display:none}
 .fx-crumb{display:flex;align-items:center;gap:8px;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden}
@@ -204,7 +204,7 @@
 /* ---- Waiver / items ---- */
 .fx-item{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
 .fx-pct{width:56px;height:56px;border-radius:16px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px;background:linear-gradient(135deg,#a7f3d0,#6ee7d7);color:#065f46}
-.fx-wallet{padding:22px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0ea5a4,#4f46e5);box-shadow:var(--shadow-lg)}
+.fx-wallet{padding:22px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0e8aa0,#0b6aa8);box-shadow:var(--shadow-lg)}
 .fx-wallet b{font-size:32px;display:block;margin-top:6px}
 
 /* ---- Modal / drawer ---- */
@@ -233,7 +233,9 @@
 /* ---- Misc ---- */
 .fx-empty{padding:44px 20px;text-align:center;color:var(--muted)} .fx-empty svg{opacity:.45;margin-bottom:8px}
 .fx-skel{border-radius:10px;background:linear-gradient(90deg,var(--bg2) 25%,var(--card2) 50%,var(--bg2) 75%);background-size:200% 100%;animation:fx-sh 1.2s infinite}
-.fx-login{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#0d1633,#312e81 60%,#0f766e);padding:20px}
+.fx-login{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#0a3d62,#0b6aa8 60%,#0e8aa0);padding:20px}
+/* màn hình chờ tải: nền sáng, nằm gọn trong khung nội dung */
+.fx-boot{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60vh;width:100%;color:#0b6aa8;font-weight:600;background:transparent}
 .fx-login .fx-card{width:100%;max-width:420px;padding:32px;display:flex;flex-direction:column;gap:16px}
 .fx-spin{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:fx-rot .7s linear infinite;display:inline-block}
 @keyframes fx-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -259,3 +261,11 @@
     .fx-print-area{position:fixed;left:0;top:0;width:100%;padding:0}
     .fx-print-hide{display:none!important}
 }
+
+/* Toàn màn hình: lấp đầy tấm nền nội dung của khung kế toán, giãn hết chiều ngang */
+.acf-content:has(> .fx-root){padding:0;display:flex;flex-direction:column;overflow:hidden}
+.acf-content > .fx-root{flex:1;width:100%;min-height:100%;border-radius:inherit}
+.fx-root.fx-embed .fx-embed-tools{padding:18px 24px 12px}
+.fx-root.fx-embed .fx-content,.fx-root .fx-main--embed .fx-content{padding:0 24px 32px}
+.fx-root.fx-embed .fx-wrap{max-width:none;width:100%;margin:0}
+@media(max-width:900px){.fx-root.fx-embed .fx-embed-tools{padding:12px 12px 8px}.fx-root.fx-embed .fx-content{padding:0 12px 24px}}

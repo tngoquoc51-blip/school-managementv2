@@ -6,8 +6,8 @@ import { download, errMsg, get, send } from '@/modules/admissions-desk/api';
 import { Detail, STUDENT_FINANCE } from '@/modules/admissions-desk/Detail';
 import { age, ago, fdate, fdt, initials, num, until } from '@/modules/admissions-desk/format';
 import { AdFrame, Empty, Icon, Pager, Skeleton, StatusChip, useToast } from '@/modules/admissions-desk/kit';
-import { AdmFormModal, EnrollModal, StatusModal, TemplatesPanel } from '@/modules/admissions-desk/modals';
-import type { Adm, AdmDetail, AdmList, Meta, Overview, Status, TaskList } from '@/modules/admissions-desk/types';
+import { AdmFormModal, EnrollModal, StatusModal, SyncModal, TemplatesPanel } from '@/modules/admissions-desk/modals';
+import type { Adm, AdmDetail, AdmList, Meta, Overview, Status, SyncPreview, TaskList } from '@/modules/admissions-desk/types';
 
 type Tab = 'overview' | 'list' | 'board' | 'tasks' | 'templates';
 const LANES: Status[] = ['new', 'contacted', 'invited', 'enrolled', 'rejected'];
@@ -30,6 +30,15 @@ function Page() {
     const refresh = () => setRk((k) => k + 1);
     const poll = useRef(false);
     const [synced, setSynced] = useState('');
+
+    // Khi mở trang: tự đồng bộ học sinh thật của khóa mới nhất (nếu còn học sinh chưa có hồ sơ)
+    useEffect(() => {
+        get<SyncPreview>('/sync/preview').then(async (pv) => {
+            const c = pv.cohorts.find((x) => x.year === pv.latest);
+            if (c && c.pending > 0) { const r = await send('post', '/sync', { years: [c.year] }); toast.success('Đã đồng bộ hồ sơ học sinh', r.message); setRk((k) => k + 1); }
+        }).catch(() => { /* không chặn trang nếu chưa có API đồng bộ */ });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // Tự cập nhật từ CSDL: 30 giây/lần khi đang mở trang, và ngay khi quay lại tab
     useEffect(() => {
@@ -65,6 +74,7 @@ function Page() {
     const [statusFor, setStatusFor] = useState<{ ids: number[]; current?: Status; names: string } | null>(null);
     const [enrollFor, setEnrollFor] = useState<Adm | null>(null);
     const [assignOpen, setAssignOpen] = useState(false);
+    const [syncOpen, setSyncOpen] = useState(false);
     const canWrite = true;
 
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -128,6 +138,7 @@ function Page() {
                     <p className="ad-sub">Tiếp nhận đăng ký từ website · tư vấn phụ huynh · xét tuyển · nhập học và xếp lớp{synced && <span className="ad-tag g" style={{ marginLeft: 10 }}>● Tự cập nhật · {synced}</span>}</p></div>
                 <div className="ad-row">
                     <button className="ad-btn" onClick={refresh}><Icon name="refresh" /> Làm mới</button>
+                    <button className="ad-btn" onClick={() => setSyncOpen(true)}><Icon name="school" /> Đồng bộ học sinh</button>
                     <button className="ad-btn" onClick={exportCsv}><Icon name="download" /> Xuất Excel</button>
                     {canWrite && <button className="ad-btn pri" onClick={() => setForm({})}><Icon name="plus" /> Thêm hồ sơ</button>}
                 </div>
@@ -337,6 +348,7 @@ function Page() {
             {tab === 'templates' && <TemplatesPanel canWrite={canWrite} />}
 
             {/* ============================================================ HỘP THOẠI */}
+            {syncOpen && <SyncModal onClose={() => setSyncOpen(false)} onDone={() => { setSyncOpen(false); refresh(); }} />}
             {meta && detail && <Detail id={detail} meta={meta} canWrite={canWrite} onClose={() => setDetail(null)} onChanged={changed} onEdit={(d: AdmDetail) => setForm({ edit: d })} />}
             {meta && form && <AdmFormModal meta={meta} edit={form.edit} onClose={() => setForm(null)} onDone={(id) => { setForm(null); refresh(); if (id && !form.edit) setDetail(id); }} />}
             {meta && statusFor && <StatusModal ids={statusFor.ids} current={statusFor.current} names={statusFor.names} meta={meta} onClose={() => setStatusFor(null)} onDone={() => { setStatusFor(null); refresh(); }} />}

@@ -15,7 +15,15 @@ export function errMsg(e: any): string {
 const clean = (o: Record<string, any>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null));
 
 export const wApi = {
-    meta: () => get<Meta>('/meta'),
+    meta: async (): Promise<Meta> => {
+        const r = await api.get(B + '/meta');
+        const d = r.data?.data;
+        if (!d || !Array.isArray(d.years)) {
+            // Chẩn đoán: hiện nguyên văn phản hồi của máy chủ để biết route nào đang trả lời
+            throw new Error(`Phản hồi của ${r.config?.baseURL || ''}${B}/meta không đúng định dạng. Nội dung nhận được: ${typeof r.data === 'string' ? r.data : JSON.stringify(r.data)}`.slice(0, 600));
+        }
+        return d as Meta;
+    },
     stats: (school_year_id: number) => get<Stats>('/stats', { school_year_id }),
 
     requests: (f: Record<string, any>) => get<Paged<WRequest>>('/requests', clean(f)),

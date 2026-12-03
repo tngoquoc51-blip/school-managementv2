@@ -540,6 +540,43 @@ class ClassMetricsService
         return ['data' => $data, 'total' => $total, 'page' => $page, 'per_page' => $per, 'last_page' => max(1, (int) ceil($total / $per))];
     }
 
+
+    // ------------------------------------------------------------------ "nhịp" dữ liệu: để giao diện tự cập nhật
+    /**
+     * Trả về một dấu vân tay rất nhẹ của dữ liệu liên quan tới lớp học trong năm học.
+     * Giao diện hỏi định kỳ (30 giây); khi dấu vân tay đổi (có người nhập điểm danh, điểm, kỷ luật,
+     * chuyển lớp, đóng tiền...) thì tự tải lại số liệu. Không tải toàn bộ dữ liệu mỗi lần hỏi.
+     */
+    public function pulse(?int $yearId): array
+    {
+        $y = $yearId ?: $this->currentYearId();
+        $one = function (string $sql, array $b = []) {
+            try { return (array) DB::selectOne($sql, $b); } catch (\Throwable) { return null; }
+        };
+        $parts = [
+            'classes' => $one("SELECT COUNT(*) n, COALESCE(MAX(updated_at),'') u, COALESCE(SUM(homeroom_teacher_id),0) h, COALESCE(SUM(capacity),0) c, COALESCE(SUM(status='active'),0) a FROM sm_classes WHERE school_year_id = ?", [$y]),
+            'enroll' => $one('SELECT COUNT(*) n, COALESCE(SUM(class_id),0) s, COALESCE(MAX(id),0) m FROM sm_enrollments WHERE school_year_id = ?', [$y]),
+            'students' => $one("SELECT COUNT(*) n, COALESCE(SUM(status='active'),0) a FROM sm_students"),
+            'teachers' => $one("SELECT COUNT(*) n, COALESCE(MAX(updated_at),'') u FROM sm_teachers"),
+            'subjects' => $one('SELECT COUNT(*) n, COALESCE(SUM(teacher_id),0) t FROM sm_class_subjects'),
+            'timetable' => $one('SELECT COUNT(*) n, COALESCE(MAX(id),0) m FROM sm_timetable'),
+            'att' => $one("SELECT COALESCE(MAX(id),0) m, COALESCE(MAX(updated_at),'') u FROM sm_att_records WHERE school_year_id = ?", [$y]),
+            'grades' => $one("SELECT COALESCE(MAX(id),0) m, COALESCE(MAX(updated_at),'') u FROM sm_grades WHERE school_year_id = ?", [$y]),
+            'disc' => $one("SELECT COALESCE(MAX(id),0) m, COALESCE(MAX(updated_at),'') u FROM sm_disc_records WHERE school_year_id = ?", [$y]),
+            'comm' => $one("SELECT COALESCE(MAX(id),0) m, COALESCE(MAX(updated_at),'') u FROM sm_disc_commendations WHERE school_year_id = ?", [$y]),
+            'invoices' => $one('SELECT COALESCE(MAX(id),0) m, COUNT(*) n FROM sm_invoices WHERE school_year_id = ?', [$y]),
+            'payments' => $one('SELECT COALESCE(MAX(id),0) m, COUNT(*) n FROM sm_payments'),
+            'notes' => $one("SELECT COUNT(*) n, COALESCE(MAX(id),0) m, COALESCE(SUM(status='done'),0) d FROM sm_bgh_class_notes WHERE school_year_id = ?", [$y]),
+            'flags' => $one("SELECT COUNT(*) n, COALESCE(MAX(set_at),'') u FROM sm_bgh_class_flags"),
+            'transfers' => $one('SELECT COALESCE(MAX(id),0) m FROM sm_bgh_class_transfers WHERE school_year_id = ?', [$y]),
+            'settings' => $one("SELECT COUNT(*) n, MD5(GROUP_CONCAT(CONCAT(skey, svalue) ORDER BY skey)) h FROM sm_bgh_class_settings"),
+        ];
+        if ($this->hasBhyt()) {
+            $parts['bhyt'] = $one("SELECT COUNT(*) n, COALESCE(MAX(updated_at),'') u, COALESCE(SUM(card_status IN ('issued','handed')),0) c, COALESCE(SUM(participation='school'),0) p FROM sm_bhyt_enrollments");
+        }
+        return ['year_id' => $y, 'stamp' => substr(md5(json_encode($parts)), 0, 16), 'at' => date('Y-m-d H:i:s')];
+    }
+
     // ------------------------------------------------------------------ xuất file
     /** @return array{0: string[], 1: array<int, array>} */
     public function exportRows(string $what, array $x, ?int $classId): array

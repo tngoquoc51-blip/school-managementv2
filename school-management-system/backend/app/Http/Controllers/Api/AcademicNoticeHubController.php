@@ -47,6 +47,7 @@ class AcademicNoticeHubController extends Controller
     private function inboxBase(int $uid)
     {
         return DB::table('sm_notifications as n')
+            ->whereNotIn('n.id', fn ($q) => $q->select('notif_id')->from('sm_av_notice_delivery')->whereNotNull('notif_id'))
             ->leftJoin('sm_notification_reads as r', fn ($j) => $j->on('r.notification_id', '=', 'n.id')->where('r.user_id', '=', $uid))
             ->leftJoin('sm_av_inbox_state as s', fn ($j) => $j->on('s.notification_id', '=', 'n.id')->where('s.user_id', '=', $uid));
     }

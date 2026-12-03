@@ -127,6 +127,11 @@ export const AD_CSS = `
 .ad-toast{display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-lg);animation:ad-in .25s ease;border-left:5px solid var(--ok);color:var(--text)}
 .ad-toast.error{border-left-color:var(--bad)} .ad-toast.info{border-left-color:var(--info)} .ad-toast b{display:block} .ad-toast span{color:var(--muted);font-size:13.5px}
 @keyframes ad-fade{from{opacity:0}to{opacity:1}} @keyframes ad-pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.ad-hero .ad-btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);backdrop-filter:blur(4px)}
+.ad-hero .ad-btn:hover{background:rgba(255,255,255,.28);border-color:#fff;box-shadow:none}
+.ad-hero .ad-ibtn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
+.ad-hero .ad-ibtn:hover{background:rgba(255,255,255,.28);color:#fff;border-color:#fff}
+.ad-hero .ad-ibtn.on{color:#fbbf24;border-color:#fbbf24;background:rgba(251,191,36,.22)}
 @keyframes ad-slide{from{transform:translateX(60px);opacity:.4}to{transform:none;opacity:1}} @keyframes ad-in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes ad-sk{to{background-position:-200% 0}} @keyframes ad-rot{to{transform:rotate(360deg)}}
 @media(max-width:1100px){.ad-g2,.ad-g3,.ad-g-main{grid-template-columns:1fr}}

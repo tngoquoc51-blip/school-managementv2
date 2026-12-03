@@ -7,10 +7,9 @@ import { useHub } from './context';
 import { Drawer, Icon } from './ui';
 
 const AUD = [
-    { v: 'homeroom', label: 'Giáo viên chủ nhiệm', icon: 'users', hint: 'Các GVCN đang chủ nhiệm lớp' },
-    { v: 'teachers', label: 'Tất cả giáo viên', icon: 'briefcase', hint: 'Toàn bộ giáo viên' },
-    { v: 'students', label: 'Học sinh', icon: 'student', hint: 'Toàn bộ học sinh' },
-    { v: 'all', label: 'Toàn trường', icon: 'bell', hint: 'Giáo viên + học sinh' },
+    { v: 'homeroom', label: 'Giáo viên chủ nhiệm', icon: 'users', hint: 'Hộp thư của 18 GVCN' },
+    { v: 'teachers', label: 'Tất cả giáo viên', icon: 'briefcase', hint: 'Cổng giáo viên + GVCN' },
+    { v: 'staff', label: 'Cán bộ, nhân viên', icon: 'shield', hint: 'Toàn bộ nhân sự nhà trường' },
 ];
 const PRESETS = [
     { label: 'Nhắc nhập điểm', title: 'Nhắc hoàn thành nhập điểm', body: 'Đề nghị quý thầy cô hoàn thành nhập điểm thường xuyên trên hệ thống trước hạn quy định. Xin cảm ơn.' },
@@ -50,7 +49,7 @@ export function QuickSend({ open, preset, onClose }: { open: boolean; preset?: {
         <Drawer open={open} onClose={onClose} z={95}>
             <div className="an-dr-body">
                 <header className="an-dr-head"><button className="an-x" onClick={onClose}><Icon n="x" /></button><span className="an-cat-ic" style={{ background: 'rgba(255,255,255,.2)' }}><Icon n="send" s={26} /></span>
-                    <div className="an-dr-id"><h2>Tin nhanh nội bộ</h2><p><span>Đẩy thẳng vào hộp thư người nhận – không cần duyệt</span></p></div></header>
+                    <div className="an-dr-id"><h2>Tin nhanh nội bộ</h2><p><span>Vào hộp thư cổng giáo viên và cổng chủ nhiệm – không cần duyệt. Gửi học sinh: dùng “Soạn thông báo”</span></p></div></header>
                 <div className="an-dr-scroll">
                     <div className="an-fld">Gửi tới
                         <div className="an-aud-grid">{AUD.map((a) => <button key={a.v} className={`an-aud ${aud === a.v ? 'on' : ''}`} onClick={() => setAud(a.v)}><Icon n={a.icon} s={20} /><b>{a.label}</b><small>{a.hint}</small></button>)}</div>

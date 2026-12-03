@@ -3,16 +3,22 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const roleLabels: Record<string, string> = {
-    super_admin: 'Quản trị hệ thống',
-    principal: 'Hiệu trưởng',
-    vice_principal: 'Phó Hiệu trưởng',
-    teacher: 'Giáo viên bộ môn',
-    homeroom_teacher: 'Giáo viên Chủ nhiệm',
-    department_head: 'Tổ trưởng chuyên môn',
-    academic: 'Giáo vụ',
-    student: 'Học sinh',
-    parent: 'Phụ huynh',
+const chooseRole = (role: string) => {
+    localStorage.setItem('current_role', role);
+    const map: Record<string, string> = {
+        super_admin: '/admin/dashboard',
+        principal: '/bgh/dashboard',
+        vice_principal: '/bgh/dashboard',
+        teacher: '/teacher/dashboard',
+        homeroom_teacher: '/homeroom/dashboard',
+        department_head: '/department/dashboard',
+        academic: '/academic/dashboard',
+        giao_vu: '/academic/dashboard',
+        accountant: '/accountant/dashboard',
+        student: '/student/dashboard',
+        parent: '/parent/dashboard',
+    };
+    router.push(map[role] || '/');
 };
 
 export default function SelectRolePage() {
@@ -38,6 +44,8 @@ export default function SelectRolePage() {
             homeroom_teacher: '/homeroom/dashboard',
             department_head: '/department/dashboard',
             academic: '/academic/dashboard',
+            giao_vu: '/academic/dashboard',
+            accountant: '/accountant/dashboard',
             student: '/student/dashboard',
             parent: '/parent/dashboard',
         };

@@ -9,7 +9,7 @@ class AdmissionsService
 {
     public const STATUS = ['new' => 'Mới đăng ký', 'contacted' => 'Đã liên hệ', 'invited' => 'Mời nộp hồ sơ', 'enrolled' => 'Đã nhập học', 'rejected' => 'Chưa phù hợp'];
     public const PRIORITY = ['normal' => 'Bình thường', 'high' => 'Ưu tiên', 'urgent' => 'Khẩn'];
-    public const SOURCE = ['website' => 'Website', 'walkin' => 'Đến trực tiếp', 'phone' => 'Điện thoại', 'event' => 'Ngày hội tuyển sinh', 'referral' => 'Người quen giới thiệu'];
+    public const SOURCE = ['website' => 'Website', 'walkin' => 'Đến trực tiếp', 'phone' => 'Điện thoại', 'event' => 'Ngày hội tuyển sinh', 'referral' => 'Người quen giới thiệu', 'system' => 'Từ hồ sơ học sinh'];
     public const DOCS = [
         'hocba' => 'Học bạ THCS', 'khaisinh' => 'Giấy khai sinh', 'cccd_ph' => 'CCCD phụ huynh', 'anh' => 'Ảnh 3x4',
         'bang_thcs' => 'Bằng / giấy chứng nhận tốt nghiệp THCS', 'xacnhan' => 'Giấy xác nhận ưu tiên', 'cutru' => 'Xác nhận cư trú',
@@ -93,11 +93,12 @@ class AdmissionsService
     {
         return DB::table('sm_admissions')->where('id', '<>', $a->id)
             ->where(function ($w) use ($a) {
-                $w->where('phone', $a->phone)->orWhere(function ($x) use ($a) { $x->where('full_name', $a->full_name)->where('dob', $a->dob); });
+                if ($a->phone !== '') { $w->where('phone', $a->phone); }
+                $w->orWhere(function ($x) use ($a) { $x->where('full_name', $a->full_name)->where('dob', $a->dob); });
             })->orderByDesc('id')->limit(10)->get(['id', 'code', 'full_name', 'dob', 'phone', 'status', 'created_at'])
             ->map(fn ($d) => ['id' => (int) $d->id, 'code' => $d->code, 'full_name' => $d->full_name, 'dob' => $d->dob, 'phone' => $d->phone,
                 'status' => $d->status, 'status_label' => self::STATUS[$d->status] ?? $d->status, 'created_at' => $d->created_at,
-                'same' => $d->phone === $a->phone ? 'phone' : 'name'])->all();
+                'same' => ($a->phone !== '' && $d->phone === $a->phone) ? 'phone' : 'name'])->all();
     }
 
     public static function vnPhone(?string $p): string

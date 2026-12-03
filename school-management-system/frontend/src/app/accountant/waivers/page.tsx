@@ -32,7 +32,12 @@ function WaiverApp() {
     const refresh = useCallback(() => setTick((t) => t + 1), []);
 
     useEffect(() => {
-        wApi.meta().then((m) => { setMeta(m); setYearId(m.current_year_id); }).catch((e) => { setFail(errMsg(e)); toast('error', 'Không tải được dữ liệu', errMsg(e)); });
+        wApi.meta().then((m) => {
+            if (!m || !Array.isArray(m.years)) { setFail('Máy chủ trả về dữ liệu không đúng định dạng (thiếu danh sách năm học).'); return; }
+            const y = m.current_year_id || m.years[0]?.id || 0;
+            if (!y) { setFail('Chưa có năm học nào trong bảng sm_school_years. Hãy tạo năm học trước khi dùng chức năng này.'); return; }
+            setMeta(m); setYearId(y);
+        }).catch((e) => { setFail(errMsg(e)); toast('error', 'Không tải được dữ liệu', errMsg(e)); });
     }, [toast]);
 
     // đếm đơn chờ duyệt cho huy hiệu trên tab
@@ -69,7 +74,7 @@ function WaiverApp() {
                             {meta.years.map((y) => <option key={y.id} value={y.id}>Năm học {y.label}{y.is_current ? ' (hiện tại)' : ''}</option>)}
                         </select>
                         <button className="wv-btn ghost-w" onClick={refresh}><Icon n="refresh" /> Làm mới</button>
-                        <button className="wv-btn" style={{ background: '#fff', color: '#312e81', border: 0 }} onClick={() => setCreating(true)}><Icon n="plus" /> Lập đơn mới</button>
+                        <button className="wv-btn" style={{ background: '#fff', color: '#0a3d62', border: 0 }} onClick={() => setCreating(true)}><Icon n="plus" /> Lập đơn mới</button>
                     </div>
                 </header>
 

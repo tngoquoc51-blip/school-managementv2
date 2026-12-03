@@ -6,7 +6,7 @@ export const API = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/ap
 export type Overview = { school_year: string | null; classes: number; students: number; teachers: number; subjects: number; grades: { grade: number; classes: number; students: number }[] };
 export type NewsItem = {
     id: number; slug: string; kind: string; category: string; title: string; summary: string; tone: string; featured: boolean;
-    date: string; event_date: string | null; event_place: string | null; views: number; paragraphs?: string[];
+    date: string; event_date: string | null; event_place: string | null; views: number; cover?: string | null; paragraphs?: string[];
 };
 export type NewsList = { items: NewsItem[]; total: number; page: number; pages: number; per_page: number; categories: string[] };
 

@@ -1,10 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Accountant\Middleware\StaffTokenAuth;
 use Modules\Waiver\Controllers\WaiverController;
 
-// Tự động được nạp bởi ModuleLoaderServiceProvider với prefix: /api/v1/waiver
-Route::middleware('auth:sanctum')->group(function () {
+// Được nạp trong routes/api.php với prefix: /api/v1/waiver (xác thực bằng token nhân sự như các module kế toán khác)
+Route::middleware(StaffTokenAuth::class . ':read')->group(function () {
     Route::get('meta', [WaiverController::class, 'meta']);
     Route::get('stats', [WaiverController::class, 'stats']);
 

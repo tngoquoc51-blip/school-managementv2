@@ -1,67 +1,114 @@
 'use client';
-import Link from 'next/link';
-import React from 'react';
-import { hcSend, useHc, dmy, hm, ago, dow, errText, CHANNEL_ICON } from '@/lib/hr-contact';
-import { useHc2 } from './_ctx';
-import { Bars, Card, Chip, Columns, Empty, ErrorBox, Kpi, PageLoading } from './_components/ui';
 
-const CH: Record<string, string> = { call: 'Gọi điện', sms: 'SMS', zalo: 'Zalo', message: 'Cổng PH', meeting: 'Gặp mặt', home_visit: 'Thăm nhà', email: 'Email' };
+import { useCallback, useEffect, useState } from 'react';
+import { homeroomContact } from '@/services/homeroomContact';
+import { Icon } from '@/modules/admin/components/ui/Icons';
+import { Badge, Empty, Field, Kpi, Spinner } from '@/modules/admin/exams/ui';
+import { Av, CtModal, Drawer, NotifyProvider, useNotify } from '@/modules/academic/contact/ui';
+import { CHANNELS, KIND_LABEL, STATUS, ago, when } from '@/modules/academic/contact/lib';
+import '../../admin/exams/exams.css';
+import '../../academic/website/lien-he/contact.css';
 
-/** Tổng quan: ai cần liên hệ hôm nay, việc đến hạn, lịch hẹn sắp tới, mức độ phủ liên hệ của lớp. */
-export default function Overview() {
-    const { q, openModal, openStudent, toast, bump, version } = useHc2();
-    const { data, error, loading, reload } = useHc<any>('overview', { ...q, v: version });
-    if (loading && !data) return <PageLoading />;
-    if (error || !data) return <ErrorBox msg={error || ''} retry={reload} />;
-    const { kpi, suggestions, follow_ups, appointments, recent, trend, by_channel, messages } = data;
-    const done = async (id: number) => { try { await hcSend('POST', `/logs/${id}/follow-done`, {}, q); toast('Đã hoàn tất liên hệ lại'); bump(); } catch (e) { toast(errText(e), 'err'); } };
-    const cov = kpi.coverage ?? 0;
+const errOf = (e: any) => e?.response?.data?.message || (e?.response?.data?.errors && String(Object.values(e.response.data.errors)[0])) || e?.message || 'Có lỗi xảy ra.';
+
+/** GVCN (cn0001–cn0018): tin nhắn liên hệ do Giáo vụ chuyển – xem, trả lời phụ huynh, ghi chú, trả lại Giáo vụ. Tự cập nhật mỗi 30 giây. */
+export default function HomeroomContactPage() {
+    return <NotifyProvider><Inner /></NotifyProvider>;
+}
+
+function Inner() {
+    const notify = useNotify();
+    const [status, setStatus] = useState('open');
+    const [q, setQ] = useState('');
+    const [d, setD] = useState<any>(null);
+    const [err, setErr] = useState('');
+    const [open, setOpen] = useState<number | null>(null);
+    const [tick, setTick] = useState(0);
+    const bump = useCallback(() => setTick((t) => t + 1), []);
+
+    useEffect(() => {
+        const t = setTimeout(() => homeroomContact.list({ status, q: q || undefined }).then((r) => { setD(r); setErr(''); }).catch((e) => setErr(errOf(e))), q ? 280 : 0);
+        return () => clearTimeout(t);
+    }, [status, q, tick]);
+    useEffect(() => { const t = setInterval(() => { if (!document.hidden) bump(); }, 30000); return () => clearInterval(t); }, [bump]);
+
+    if (err && !d) return <div className="ex"><div className="ex-card"><Empty icon="alert" title="Chưa xem được tin nhắn" text={err} action={<button className="ex-btn pri" onClick={bump}>Thử lại</button>} /></div></div>;
+    if (!d) return <div className="ex"><Spinner /></div>;
+    const c = d.counts;
+    const tabs: [string, string, number][] = [['open', 'Đang xử lý', c.open], ['done', 'Đã trả lời', c.done], ['all', 'Tất cả', c.all]];
 
     return (
-        <>
-            <div className="hc-hero">
-                <div className="ring" style={{ ['--p' as any]: cov }}><b>{cov}%</b><small>đã liên hệ<br />30 ngày</small></div>
-                <div><h2>{kpi.never > 0 ? `${kpi.never} học sinh chưa từng được liên hệ phụ huynh` : 'Mọi học sinh đã được liên hệ ít nhất một lần'}</h2>
-                    <p>{kpi.need_contact > 0 ? `Có ${kpi.need_contact} học sinh nên liên hệ (dấu hiệu học tập, chuyên cần, hẹn liên hệ lại…).` : 'Không có học sinh nào cần ưu tiên.'} {kpi.follow_due > 0 && <b>{kpi.follow_due} việc hẹn liên hệ lại đã đến hạn.</b>}</p>
-                    <div className="acts"><Link className="hc-btn light" href="/homeroom/contact/danh-ba">Mở danh bạ</Link><button className="hc-btn glass" onClick={() => openModal({ kind: 'log' })}>Ghi liên hệ</button><Link className="hc-btn glass" href="/homeroom/contact/tin-nhan">Gửi thông báo cả lớp</Link></div></div>
+        <div className="ex">
+            <header className="ex-hero">
+                <div><h1>Tin nhắn liên hệ của lớp</h1><p>Các tin phụ huynh, học sinh gửi qua website do Giáo vụ chuyển cho bạn. Trả lời, ghi chú hoặc trả lại Giáo vụ; mọi thao tác được ghi lại và Giáo vụ thấy ngay.</p></div>
+                <div className="ex-hero-r"><button className="ex-btn glass" onClick={bump}><Icon name="history" size={15} />Làm mới</button></div>
+            </header>
+            <div className="ex-kpis">
+                <Kpi tone={c.open ? 'amber' : 'green'} icon="list" label="Đang chờ tôi xử lý" value={c.open} hint={`Thời hạn phản hồi ${d.sla_hours} giờ`} />
+                <Kpi tone="green" icon="check" label="Đã trả lời" value={c.done} />
+                <Kpi tone="indigo" icon="info" label="Tổng tin được giao" value={c.all} />
             </div>
+            <div className="ex-card"><div className="ex-bar-row"><div className="ct-seg">{tabs.map(([k, l, n]) => <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l} ({n})</button>)}</div><div className="ex-grow" /><input className="ex-in" style={{ minWidth: 240 }} placeholder="Tìm tên, số điện thoại, nội dung…" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+            {d.items.length === 0 ? <div className="ex-card"><Empty icon="check" title={status === 'open' ? 'Không có tin nào đang chờ' : 'Không có tin nhắn'} text="Khi Giáo vụ chuyển tin liên hệ liên quan đến lớp của bạn, tin sẽ hiện ở đây." /></div> : (
+                <div className="ex-list">{d.items.map((m: any) => {
+                    const hrs = (Date.now() - new Date(String(m.created_at).replace(' ', 'T')).getTime()) / 3600000;
+                    const late = m.status !== 'done' && !m.first_response_at && hrs > d.sla_hours;
+                    return (
+                        <div key={m.id} className="ex-row" style={{ cursor: 'pointer' }} onClick={() => setOpen(m.id)}>
+                            <Av name={m.full_name} /><div className="ex-row-m"><b>{m.full_name}{m.priority ? <span className="ct-flag">Ưu tiên</span> : null}</b><small className="ct-snip" style={{ display: 'block' }}>{m.message}</small>
+                            <small style={{ color: 'var(--ex-mut)' }}>{m.phone || m.email || ''} · {ago(m.created_at)}{late ? ' · ' : ''}{late && <span className="ct-late">Quá hạn</span>}</small></div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}><Badge tone="indigo">{m.topic}</Badge><Badge tone={STATUS[m.status]?.tone || 'slate'}>{STATUS[m.status]?.label}</Badge></div>
+                        </div>);
+                })}</div>
+            )}
+            {open && <Detail id={open} onClose={() => setOpen(null)} onChanged={bump} />}
+        </div>
+    );
+}
 
-            <div className="hc-kpis">
-                <Kpi label="Học sinh" value={kpi.students} note={`${kpi.with_phone} có SĐT phụ huynh`} tone={kpi.with_phone < kpi.students ? 'warn' : undefined} />
-                <Kpi label="Liên hệ 30 ngày" value={kpi.contacts_30d} note={`${kpi.contacted_30d} học sinh được liên hệ`} />
-                <Kpi label="Cần liên hệ" value={kpi.need_contact} note="Theo dữ liệu thật của lớp" tone={kpi.need_contact ? 'warn' : 'ok'} />
-                <Kpi label="Hẹn liên hệ lại đến hạn" value={kpi.follow_due} note="Chưa hoàn tất" tone={kpi.follow_due ? 'bad' : 'ok'} />
-                <Kpi label="Thông báo đã đọc" value={kpi.msg_read_pct === null ? '—' : `${kpi.msg_read_pct}%`} note={`${kpi.msg_sent_30d} tin gửi trong 30 ngày`} />
-            </div>
+function Detail({ id, onClose, onChanged }: { id: number; onClose: () => void; onChanged: () => void }) {
+    const notify = useNotify();
+    const [d, setD] = useState<any>(null);
+    const [tick, setTick] = useState(0);
+    const [reply, setReply] = useState({ body: '', channel: 'Điện thoại', close: true });
+    const [note, setNote] = useState('');
+    const [back, setBack] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
 
-            <div className="hc-two">
-                <Card title="Nên liên hệ ngay" sub="Xếp theo mức ưu tiên từ dữ liệu thật: điểm, vắng học, hạnh kiểm, kỷ luật, học phí, hẹn liên hệ lại" right={<Link className="hc-link" href="/homeroom/contact/danh-ba?need=1">Xem tất cả ({kpi.need_contact})</Link>} flush>
-                    {suggestions.length === 0 ? <Empty>Hiện không có học sinh nào cần ưu tiên.</Empty> : <ul className="hc-sug">{suggestions.map((s: any) => (
-                        <li key={s.student_id}><button className="who" onClick={() => openStudent(s.student_id)}><b>{s.name}</b><small>{s.code} · {s.last_contact ? `liên hệ ${ago(s.last_contact).toLowerCase()}` : 'chưa liên hệ'}</small></button>
-                            <div className="why">{s.reasons.slice(0, 3).map((r: any) => <Chip key={r.key} tone={r.tone}>{r.label}</Chip>)}</div>
-                            <div className="go"><button className="hc-btn sm" onClick={() => openModal({ kind: 'log', student_id: s.student_id })}>Ghi</button><button className="hc-btn ghost sm" onClick={() => openModal({ kind: 'msg', student_id: s.student_id, template: s.template })}>Nhắn tin</button></div></li>))}</ul>}
-                </Card>
-                <div className="hc-stack">
-                    <Card title="Hẹn liên hệ lại" sub="7 ngày tới và quá hạn" flush>
-                        {follow_ups.length === 0 ? <Empty>Không có việc nào đến hạn.</Empty> : <ul className="hc-list">{follow_ups.map((f: any) => <li key={f.id}><div><b>{f.student}</b><small>{f.topic}</small></div><span className={f.overdue ? 'due bad' : 'due'}>{f.overdue ? 'Quá hạn ' : ''}{dmy(f.follow_up_date)}</span><button className="hc-btn ghost sm" onClick={() => done(f.id)}>Xong</button></li>)}</ul>}
-                    </Card>
-                    <Card title="Lịch hẹn sắp tới" right={<Link className="hc-link" href="/homeroom/contact/lich-hen">Mở lịch</Link>} flush>
-                        {appointments.length === 0 ? <Empty action={<button className="hc-btn sm" onClick={() => openModal({ kind: 'appt' })}>+ Tạo lịch hẹn</button>}>Chưa có lịch hẹn nào.</Empty> : <ul className="hc-list">{appointments.map((a: any) => <li key={a.id}><div><b>{a.student}</b><small>{a.topic}</small></div><span className="due">{dow(a.scheduled_at)} {dmy(a.scheduled_at)} · {hm(a.scheduled_at)}</span></li>)}</ul>}
-                    </Card>
+    useEffect(() => { setD(null); homeroomContact.show(id).then(setD).catch((e) => { notify('err', 'Không tải được tin nhắn', errOf(e)); onClose(); }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [id, tick]);
+    const run = async (fn: () => Promise<any>, ok: string, after?: () => void) => {
+        setBusy(true);
+        try { const r = await fn(); notify('ok', r?.message || ok); setTick((t) => t + 1); onChanged(); after?.(); } catch (e) { notify('err', 'Không thực hiện được', errOf(e)); }
+        setBusy(false);
+    };
+
+    if (!d) return <Drawer open onClose={onClose}><div className="ct-dh"><b>Đang tải…</b></div><Spinner /></Drawer>;
+    const it = d.item;
+    return (
+        <Drawer open onClose={onClose}>
+            <div className="ct-dh"><Av name={it.full_name} size={46} /><div style={{ flex: 1 }}><h3>{it.full_name}</h3><small>{it.topic} · gửi {when(it.created_at)} ({ago(it.created_at)})</small></div><Badge tone={STATUS[it.status]?.tone || 'slate'}>{STATUS[it.status]?.label}</Badge><button className="ex-ibtn" onClick={onClose} aria-label="Đóng">✕</button></div>
+            <div className="ct-db">
+                <div className="ex-card"><div className="ex-grid2"><div><small style={{ color: 'var(--ex-mut)' }}>Điện thoại</small><div>{it.phone ? <a href={`tel:${it.phone}`}><b>{it.phone}</b></a> : '—'}</div></div><div><small style={{ color: 'var(--ex-mut)' }}>Email</small><div>{it.email ? <a href={`mailto:${it.email}`}><b>{it.email}</b></a> : '—'}</div></div></div></div>
+                <div className="ct-bubble">{it.message}</div>
+                <div className="ex-card">
+                    <div className="ex-card-h"><h3>Ghi nhận trả lời phụ huynh</h3></div>
+                    <div className="ex-form">
+                        <Field label="Kênh đã liên hệ"><select className="ex-sel" value={reply.channel} onChange={(e) => setReply({ ...reply, channel: e.target.value })}>{CHANNELS.map((x) => <option key={x}>{x}</option>)}</select></Field>
+                        <textarea className="ex-in" style={{ height: 120 }} maxLength={2000} placeholder="Nội dung đã trao đổi / trả lời…" value={reply.body} onChange={(e) => setReply({ ...reply, body: e.target.value })} />
+                        <label className="ex-check"><input type="checkbox" checked={reply.close} onChange={(e) => setReply({ ...reply, close: e.target.checked })} />Đóng tin (đã trả lời xong)</label>
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                            <button className="ex-btn pri" disabled={busy || reply.body.trim().length < 3} onClick={() => run(() => homeroomContact.reply(id, reply), 'Đã ghi nhận trả lời', () => setReply({ body: '', channel: reply.channel, close: true }))}>Ghi nhận trả lời</button>
+                            <button className="ex-btn" disabled={busy} onClick={() => setBack('')}>Trả lại Giáo vụ</button>
+                        </div>
+                    </div>
+                    <div className="ex-form" style={{ marginTop: 16 }}><Field label="Ghi chú nội bộ"><div className="ex-bar-row"><input className="ex-in" style={{ flex: 1 }} maxLength={2000} placeholder="Ví dụ: đã hẹn gặp phụ huynh thứ Hai…" value={note} onChange={(e) => setNote(e.target.value)} /><button className="ex-btn" disabled={busy || note.trim().length < 3} onClick={() => run(() => homeroomContact.note(id, note), 'Đã thêm ghi chú', () => setNote(''))}>Thêm ghi chú</button></div></Field></div>
                 </div>
+                <div className="ex-card"><div className="ex-card-h"><h3>Nhật ký xử lý</h3><small>{d.events.length} mục</small></div>
+                    {d.events.length === 0 ? <p style={{ color: 'var(--ex-mut)' }}>Chưa có thao tác nào.</p> : <div className="ct-tl">{d.events.map((e: any) => <div key={e.id} className={`ct-ev ${e.kind}`}><i>{(KIND_LABEL[e.kind] || e.kind).slice(0, 1)}</i><div><b>{KIND_LABEL[e.kind] || e.kind}{e.channel ? ` · ${e.channel}` : ''}</b><small>{e.actor_name} · {when(e.created_at)}</small><p>{e.body}</p></div></div>)}</div>}</div>
             </div>
-
-            <div className="hc-three">
-                <Card title="Liên hệ 30 ngày gần đây"><Columns height={110} items={trend.map((t: any) => ({ label: t.date.slice(8), value: t.n }))} /></Card>
-                <Card title="Hình thức liên hệ (90 ngày)">{Object.keys(by_channel).length === 0 ? <Empty>Chưa có dữ liệu.</Empty> : <Bars items={Object.entries(by_channel).map(([k, v]) => ({ label: CH[k] || k, value: v as number }))} />}</Card>
-                <Card title="Thông báo đã gửi" right={<Link className="hc-link" href="/homeroom/contact/tin-nhan">Gửi mới</Link>} flush>
-                    {messages.length === 0 ? <Empty>Chưa gửi thông báo nào.</Empty> : <ul className="hc-list">{messages.map((m: any) => <li key={m.id}><div><b>{m.title.length > 38 ? m.title.slice(0, 38) + '…' : m.title}</b><small>{m.recipients} người nhận · {ago(m.created_at)}</small></div></li>)}</ul>}
-                </Card>
-            </div>
-
-            <Card title="Liên hệ gần đây" right={<Link className="hc-link" href="/homeroom/contact/so-lien-lac">Mở sổ liên lạc</Link>} flush>
-                {recent.length === 0 ? <Empty action={<button className="hc-btn sm" onClick={() => openModal({ kind: 'log' })}>+ Ghi liên hệ đầu tiên</button>}>Sổ liên lạc còn trống.</Empty> : <ul className="hc-tl pad">{recent.map((l: any) => <li key={l.id}><span className="ic">{CHANNEL_ICON[l.channel] || '•'}</span><div><b>{l.student}</b> · {l.topic}<p>{l.content}</p><small>{ago(l.created_at)}</small></div></li>)}</ul>}
-            </Card>
-        </>
+            <CtModal open={back !== null} onClose={() => setBack(null)} title="Trả lại Giáo vụ" subtitle="Tin sẽ về hộp thư Giáo vụ ở trạng thái “Mới”." footer={<><button className="ex-btn" onClick={() => setBack(null)}>Hủy</button><button className="ex-btn pri" disabled={busy || (back || '').trim().length < 3} onClick={() => run(() => homeroomContact.giveBack(id, back || ''), 'Đã trả lại Giáo vụ', () => { setBack(null); onClose(); })}>Trả lại</button></>}>
+                <div className="ex ex-form" style={{ minHeight: 0 }}><Field label="Lý do (bắt buộc)"><textarea className="ex-in" maxLength={500} value={back || ''} onChange={(e) => setBack(e.target.value)} /></Field></div>
+            </CtModal>
+        </Drawer>
     );
 }

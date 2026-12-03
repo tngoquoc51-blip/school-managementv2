@@ -6,7 +6,7 @@ import { Bars, Card, Columns, Empty, ErrorBox, Kpi, PageLoading } from '../_comp
 
 const CH: Record<string, string> = { call: 'Gọi điện', sms: 'SMS', zalo: 'Zalo', message: 'Cổng phụ huynh', meeting: 'Gặp trực tiếp', home_visit: 'Thăm gia đình', email: 'Email' };
 const OUT: Record<string, string> = { success: 'Thành công', promised: 'Hứa phối hợp', callback: 'Hẹn gọi lại', no_answer: 'Không liên lạc được', refused: 'Không hợp tác', wrong_number: 'Sai số' };
-const OC: Record<string, string> = { success: '#0f766e', promised: '#0891b2', callback: '#2563eb', no_answer: '#f59e0b', refused: '#dc2626', wrong_number: '#9f1239' };
+const OC: Record<string, string> = { success: '#059669', promised: '#0ea5e9', callback: '#2563eb', no_answer: '#f59e0b', refused: '#dc2626', wrong_number: '#9f1239' };
 
 export default function Report() {
     const { q, openModal, openStudent, version } = useHc2(); const [days, setDays] = useState(90);

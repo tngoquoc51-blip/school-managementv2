@@ -19,7 +19,7 @@ class OverviewController extends BaseController
             ->map(fn ($c) => ['id' => (int) $c->id, 'name' => $c->name, 'year_label' => $c->year_label, 'capacity' => (int) $c->capacity, 'filled' => (int) $c->filled])->all();
         $tracks = DB::table('sm_admissions')->select('track')->distinct()->orderBy('track')->pluck('track')->all();
         $staff = DB::table('sm_staff_accounts')->where('status', 'active')->whereIn('role', ['academic', 'giao_vu', 'principal', 'vice_principal'])->orderBy('full_name')->pluck('full_name')->all();
-        $schools = DB::table('sm_admissions')->select('middle_school')->distinct()->orderBy('middle_school')->limit(200)->pluck('middle_school')->all();
+        $schools = DB::table('sm_admissions')->where('middle_school', '<>', 'Chưa cập nhật')->select('middle_school')->distinct()->orderBy('middle_school')->limit(200)->pluck('middle_school')->all();
         return $this->ok([
             'statuses' => A::STATUS, 'priorities' => A::PRIORITY, 'sources' => A::SOURCE, 'docs' => A::DOCS, 'event_kinds' => A::EVENT_KIND,
             'tracks' => array_values(array_unique(array_merge(['Khoa học tự nhiên', 'Khoa học xã hội', 'Chưa xác định'], $tracks))),
@@ -70,7 +70,7 @@ class OverviewController extends BaseController
             'tasks' => ['overdue' => $overdue, 'due_today' => $dueToday], 'no_contact_24h' => $noContact,
             'daily' => array_values($days),
             'tracks' => DB::table('sm_admissions')->selectRaw('track AS label, COUNT(*) AS n')->groupBy('track')->orderByDesc('n')->get()->map(fn ($r) => ['label' => $r->label, 'count' => (int) $r->n])->all(),
-            'schools' => DB::table('sm_admissions')->selectRaw('middle_school AS label, COUNT(*) AS n')->groupBy('middle_school')->orderByDesc('n')->limit(6)->get()->map(fn ($r) => ['label' => $r->label, 'count' => (int) $r->n])->all(),
+            'schools' => DB::table('sm_admissions')->where('middle_school', '<>', 'Chưa cập nhật')->selectRaw('middle_school AS label, COUNT(*) AS n')->groupBy('middle_school')->orderByDesc('n')->limit(6)->get()->map(fn ($r) => ['label' => $r->label, 'count' => (int) $r->n])->all(),
             'sources' => DB::table('sm_adm_meta')->selectRaw('source AS k, COUNT(*) AS n')->groupBy('source')->get()->map(fn ($r) => ['key' => $r->k, 'label' => A::SOURCE[$r->k] ?? $r->k, 'count' => (int) $r->n])->all(),
             'interviews' => $interviews, 'seats' => ['capacity' => (int) $seats->cap, 'filled' => (int) $seats->filled],
         ]);

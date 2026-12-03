@@ -1,0 +1,10 @@
+---
+description: Quy tắc khi viết backend
+globs: backend/**,**/*.py,**/*.java,**/*.cs
+alwaysApply: false
+---
+- Tách tầng: route/controller (mỏng) → service (nghiệp vụ) → repository/model.
+- Kiểm tra dữ liệu ở biên; truy vấn tham số hóa; phân quyền kiểm tra ở server.
+- Không nuốt exception; trả mã HTTP đúng; không log dữ liệu nhạy cảm.
+- Mọi thay đổi DB qua migration. Dùng skill backend khớp ngôn ngữ (python-backend / node-backend / java-spring / dotnet-csharp).
+- Bám mẫu code có sẵn (skill `match-codebase-style`); chạy test sau khi sửa.

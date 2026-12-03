@@ -1,0 +1,2 @@
+/* CSS Module không cho chọn thẻ body, nên quy tắc "chỉ in vùng giấy" là CSS toàn cục, nhúng bằng thẻ <style> khi cần in. */
+export const PRINT_CSS = '@media print { body * { visibility: hidden !important; } .hs-print-area, .hs-print-area * { visibility: visible !important; } .hs-print-area { display: block !important; position: absolute; left: 0; top: 0; width: 100%; } @page { size: A4; margin: 12mm; } }';

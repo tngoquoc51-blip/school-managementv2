@@ -1,0 +1,12 @@
+---
+description: "Tái cấu trúc code mà không làm hỏng chức năng cũ"
+globs:
+alwaysApply: false
+---
+
+# Refactor an toàn
+1. Trước khi đổi: chạy test hiện có; nếu thiếu test, viết test đặc tả hành vi hiện tại (characterization test).
+2. Chia thành bước nhỏ, mỗi bước chạy lại test và commit riêng.
+3. Chỉ đổi cấu trúc, KHÔNG đổi hành vi, KHÔNG thêm tính năng trong cùng lượt.
+4. Thủ thuật hay dùng: tách hàm, đổi tên rõ nghĩa, gộp trùng lặp, tách lớp.
+5. Cuối: so sánh trước/sau, báo test vẫn xanh, liệt kê file đã đổi.

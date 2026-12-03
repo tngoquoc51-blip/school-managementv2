@@ -17,6 +17,7 @@ type Scope = { year_id?: number; semester?: number; days?: number };
 
 export const cApi = {
     meta: () => get<Meta>('/meta'),
+    pulse: (year_id?: number) => get<{ year_id: number; stamp: string; at: string }>('/pulse', { year_id }),
     overview: (s: Scope) => get<Overview>('/overview', s),
     classes: (s: Scope & Record<string, unknown>) => get<ClassList>('/', s),
     profile: (id: number, s: Scope) => get<Profile>(`/${id}`, s),

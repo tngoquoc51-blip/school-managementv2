@@ -1,61 +1,49 @@
 import axios from 'axios';
 
-/**
- * Địa chỉ API:
- * - Nếu có NEXT_PUBLIC_API_URL thì dùng giá trị đó.
- * - Chạy trên máy cá nhân (localhost) thì dùng http://localhost:8000/api/v1.
- * - Chạy trên server của trường thì dùng /api/v1 cùng tên miền.
- */
-function resolveBaseURL(): string {
-  const env = process.env.NEXT_PUBLIC_API_URL;
-  if (env) return env.replace(/\/+$/, '');
-  if (typeof window !== 'undefined') {
-    const h = window.location.hostname;
-    if (h === 'localhost' || h === '127.0.0.1') return 'http://localhost:8000/api/v1';
-    return '/api/v1';
-  }
-  return 'http://localhost:8000/api/v1';
-}
-
 const api = axios.create({
-  baseURL: resolveBaseURL(),
+    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1',
 });
 
 api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    // Đọc token từ các khoá lưu phổ biến: token, bgh_token, gv_token, staff_token
-    const token =
-      localStorage.getItem('token') ||
-      sessionStorage.getItem('token') ||
-      localStorage.getItem('bgh_token') ||
-      localStorage.getItem('gv_token') ||
-      localStorage.getItem('staff_token');
-    if (token && !config.headers?.Authorization) {
-      config.headers = config.headers || {};
-      config.headers.Authorization = `Bearer ${token}`;
+    if (typeof window !== 'undefined') {
+        const token = localStorage.getItem('token');
+        if (token) config.headers.Authorization = `Bearer ${token}`;
     }
-  }
-  return config;
+    return config;
 });
 
-export default api;
-// Hết phiên / token sai → về trang đăng nhập
+let redirecting = false;
+
 api.interceptors.response.use(
     (res) => res,
-    (err) => {
-      if (typeof window !== 'undefined' && err?.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
-        const anyToken =
-          localStorage.getItem('token') ||
-          localStorage.getItem('gv_token') ||
-          localStorage.getItem('bgh_token') ||
-          localStorage.getItem('staff_token') ||
-          sessionStorage.getItem('token');
-        // Chỉ đăng xuất khi thực sự không còn token nào
-        if (!anyToken) {
-          const isBgh = window.location.pathname.startsWith('/bgh');
-          window.location.href = isBgh ? '/login/bgh' : '/login';
+    (err: any) => {
+        if (typeof window !== 'undefined' && !redirecting) {
+            // Chỉ áp dụng cho phiên Sanctum (Quản trị, Kế toán, Giáo vụ/BGH đăng nhập qua /auth/login).
+            // Giáo viên, học sinh dùng token riêng (/gv/login, /hs/login) nên KHÔNG bị đá ở đây.
+            if (localStorage.getItem('auth_kind') === 'sanctum') {
+                const status = err?.response?.status;
+                const data = err?.response?.data;
+                const url = String(err?.config?.url || '');
+                const sent = String(err?.config?.headers?.Authorization ?? '');
+                const current = localStorage.getItem('token');
+
+                const sameToken = !!current && sent === `Bearer ${current}`;
+                const tokenDead = status === 401 && data?.message === 'Unauthenticated.';
+                const locked = status === 423 && data?.code === 'account_locked';
+
+                if (!url.includes('/auth/login') && sameToken && (tokenDead || locked)) {
+                    redirecting = true;
+                    [localStorage, sessionStorage].forEach((store) =>
+                        Object.keys(store)
+                            .filter((k) => /token|^user$|^roles$|^current_role$|_user$|^auth_kind$/i.test(k))
+                            .forEach((k) => store.removeItem(k))
+                    );
+                    window.location.href = '/login?reason=' + (locked ? 'locked' : 'expired');
+                }
+            }
         }
-      }
-      return Promise.reject(err);
-    },
+        return Promise.reject(err);
+    }
 );
+
+export default api;

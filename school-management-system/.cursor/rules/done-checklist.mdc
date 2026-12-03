@@ -1,0 +1,5 @@
+---
+description: Dùng khi sắp báo hoàn thành, commit hoặc nộp bài: kiểm tra định nghĩa "xong" và cách báo cáo
+alwaysApply: false
+---
+Trước khi báo "xong": chạy theo skill `definition-of-done`. Báo cáo theo bảng tiêu chí → cách đáp ứng → bằng chứng. Việc chưa chạy/kiểm chứng được phải nói thẳng. Việc hay nhưng ngoài yêu cầu chỉ ghi vào "Đề xuất thêm".

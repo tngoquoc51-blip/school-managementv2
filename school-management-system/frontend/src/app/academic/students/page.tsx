@@ -136,7 +136,7 @@ export default function Students() {
                                         <td>{x.gpa == null ? <span className="sh-mut">—</span> : <span className={`sh-score ${gTone(x.gpa)}`}>{x.gpa}</span>}</td>
                                         <td>{x.unexcused > 0 ? <Pill tone={x.unexcused >= 3 ? 'err' : 'warn'}>{x.unexcused} vắng</Pill> : <span className="sh-mut">0</span>}{x.late > 0 && <Pill tone="mut">{x.late} muộn</Pill>}</td>
                                         <td>{!x.has_account ? <Pill tone="mut">Chưa có</Pill> : x.account_status !== 'active' ? <Pill tone="err">Bị khóa</Pill> : x.default_password ? <Pill tone="warn">Mật khẩu mặc định</Pill> : <Pill tone="ok">Đã đổi mật khẩu</Pill>}</td>
-                                        <td className="n sh-act">
+                                        <td className="n"><div className="sh-act">
                                             <button className="ac-btn ghost sm" onClick={() => setDrawer(x.code)}>Xem nhanh</button>
                                             <div className="sh-menu" onClick={(e) => e.stopPropagation()}>
                                                 <button className="ac-btn ghost sm" aria-label="Thao tác khác" aria-haspopup="menu" onClick={() => setMenu(menu === x.code ? null : x.code)}>⋯</button>
@@ -149,7 +149,7 @@ export default function Students() {
                                                     </div>
                                                 )}
                                             </div>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 ))}
                                 </tbody>

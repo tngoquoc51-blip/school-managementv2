@@ -30,3 +30,4 @@ export interface Overview {
 export interface TaskRow { id: number; admission_id: number; title: string; due_at: string; done: boolean; done_at: string | null; done_by: string | null; code: string; full_name: string; phone: string; status: Status; overdue: boolean }
 export interface TaskList { items: TaskRow[]; meta: Paged }
 export interface Template { id: number; title: string; status_hint: string | null; body: string }
+export interface SyncPreview { cohorts: { year: number; students: number; synced: number; pending: number }[]; latest: number | null }

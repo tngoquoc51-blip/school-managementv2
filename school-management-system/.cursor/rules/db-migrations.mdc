@@ -1,0 +1,8 @@
+---
+description: Quy tắc khi sửa cơ sở dữ liệu và migration
+globs: **/migrations/**,**/*.sql,**/alembic/**
+alwaysApply: false
+---
+- Mỗi thay đổi một migration, tên rõ nghĩa, có hướng quay lui.
+- Kiểm tra tác động lên dữ liệu có sẵn; sao lưu trước thay đổi phá vỡ. Hỏi trước khi chạy trên dữ liệu thật.
+- Có khóa chính/ngoại, ràng buộc duy nhất, CHECK hợp lệ, index cần thiết. Xem skill `db-design`.

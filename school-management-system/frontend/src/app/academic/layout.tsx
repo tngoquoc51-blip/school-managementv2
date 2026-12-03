@@ -108,6 +108,7 @@ export default function AcademicLayout({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         if (!getToken() || !getStaff()) {
+            clearSession();
             router.replace('/login/academic');
             return;
         }

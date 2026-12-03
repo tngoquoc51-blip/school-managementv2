@@ -1,0 +1,14 @@
+---
+description: "Thiết kế API: đường dẫn, mã lỗi, phân trang, xác thực, tài liệu"
+globs:
+alwaysApply: false
+---
+
+# Thiết kế API
+1. Đường dẫn danh từ số nhiều: GET /students, POST /students, GET/PUT/DELETE /students/{id}.
+2. Mã trạng thái đúng: 200, 201, 204, 400, 401, 403, 404, 409, 422, 500.
+3. Lỗi trả JSON thống nhất: {"error":{"code","message","details"}}.
+4. Danh sách phải có phân trang, sắp xếp, lọc (page, limit, sort, q).
+5. Kiểm tra dữ liệu đầu vào ở biên (validation) trước khi vào nghiệp vụ.
+6. Phiên bản hóa (/api/v1) và viết tài liệu OpenAPI/README kèm ví dụ request/response.
+7. Không lộ dữ liệu nhạy cảm (mật khẩu, token) trong phản hồi.

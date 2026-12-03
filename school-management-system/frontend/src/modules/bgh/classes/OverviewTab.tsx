@@ -69,7 +69,7 @@ export default function OverviewTab() {
                                         <button key={c.id} className={`bc-tile ${tone === null ? 'tn' : `t${tone}`}${c.status === 'closed' ? ' closed' : ''}`} onClick={() => openClass(c.id)}
                                                 title={`${c.name} · GVCN ${c.hr_name || 'chưa có'} · ${c.size}/${c.capacity} học sinh${c.alerts[0] ? ' · ' + c.alerts[0].text : ''}`}>
                                             <span className="nm">{c.name}{c.flag && <i className="pin" title="Đang theo dõi" />}</span>
-                                            <span className="v">{metricText(c, metric)}</span>
+                                            <span className={`v${tone === null ? ' nodata' : ''}`}>{tone === null ? (c.size === 0 ? 'Trống' : 'Thiếu dữ liệu') : metricText(c, metric)}</span>
                                             <span className="hr">{c.hr_name || 'Chưa có GVCN'}</span>
                                             <span className="fill"><i style={{ width: `${Math.min(100, c.fill)}%` }} /></span>
                                         </button>
@@ -78,7 +78,9 @@ export default function OverviewTab() {
                             </div>
                         </div>
                     ))}
-                    <div className="bc-scale"><span>Cần chú ý</span><i className="t0" /><i className="t1" /><i className="t2" /><i className="t3" /><i className="t4" /><span>Tốt</span><span style={{ marginLeft: 12 }}>Thanh nhỏ dưới tên lớp: sĩ số so với tối đa</span></div>
+                    <div className="bc-scale"><span>Cần chú ý</span><i className="t0" /><i className="t1" /><i className="t2" /><i className="t3" /><i className="t4" /><span>Tốt</span>
+                        <span style={{ marginLeft: 14 }}><i className="tn" /> Xám: lớp chưa có học sinh hoặc chưa có điểm/điểm danh để tính chỉ số này</span>
+                        <span style={{ marginLeft: 14 }}>Thanh nhỏ dưới tên lớp: sĩ số so với tối đa · chấm cam: lớp đang được theo dõi đặc biệt</span></div>
                 </div>
             </section>
 

@@ -21,8 +21,8 @@ const EMPTY: Form = { title: '', body: '', category: 'general', priority: 'norma
 const GROUPS: { k: 'to_teachers' | 'to_students' | 'to_parents' | 'to_staff'; label: string; icon: string; stat: keyof Audience; hint: string }[] = [
     { k: 'to_teachers', label: 'Giáo viên', icon: 'briefcase', stat: 'teachers', hint: 'Gồm cả 18 GVCN' },
     { k: 'to_students', label: 'Học sinh', icon: 'student', stat: 'students', hint: 'Theo lớp / khối' },
-    { k: 'to_parents', label: 'Phụ huynh', icon: 'users', stat: 'parents', hint: 'Theo lớp / khối' },
-    { k: 'to_staff', label: 'Cán bộ, nhân viên', icon: 'shield', stat: 'staff', hint: 'Tài khoản nhân viên' },
+    { k: 'to_parents', label: 'Phụ huynh', icon: 'users', stat: 'parents', hint: 'Chưa có trang thông báo trên cổng phụ huynh' },
+    { k: 'to_staff', label: 'Cán bộ, nhân viên', icon: 'shield', stat: 'staff', hint: 'Vào hộp thư; không theo dõi lượt đọc' },
 ];
 
 /** Soạn / sửa thông báo chính thức: chọn người nhận theo nhóm – khối – lớp, hẹn giờ, xác nhận đã đọc, đính kèm liên kết, xem trước. */
@@ -118,7 +118,7 @@ export function ComposeView({ prefill, editId, onDone }: { prefill?: Prefill; ed
     return (
         <div className="an-cmp">
             <div className="an-cmp-main">
-                <Card title={editId ? `Sửa thông báo ${code}` : 'Soạn thông báo mới'} icon="edit" sub={editId && status ? `Trạng thái hiện tại: ${STATUS_LABEL[status]}` : 'Thông báo chính thức hiển thị trên cổng giáo viên, học sinh và phụ huynh'}
+                <Card title={editId ? `Sửa thông báo ${code}` : 'Soạn thông báo mới'} icon="edit" sub={editId && status ? `Trạng thái hiện tại: ${STATUS_LABEL[status]}` : 'Thông báo chính thức: giáo viên nhận ở cổng giáo viên và hộp thư GVCN, học sinh nhận ở trang Thông báo của em'}
                       actions={<select className="an-miniselect" value="" onChange={(e) => e.target.value && applyTemplate(Number(e.target.value))}><option value="">📑 Dùng mẫu…</option>{(tpl.data || []).map((t: Template) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}>
                     <div className="an-form">
                         <label className="an-fld">Tiêu đề<em>*</em><input value={f.title} maxLength={150} onChange={(e) => set({ title: e.target.value })} placeholder="VD: Lịch họp phụ huynh cuối học kỳ I" className={errs.title ? 'bad' : ''} />{errs.title ? <span className="an-err">{errs.title}</span> : <small>{f.title.length}/150</small>}</label>
@@ -130,10 +130,10 @@ export function ComposeView({ prefill, editId, onDone }: { prefill?: Prefill; ed
                     </div>
                 </Card>
 
-                <Card title="Người nhận" icon="users" sub="Chọn nhóm người nhận – số lượng được đếm trực tiếp từ dữ liệu 720 học sinh, giáo viên và nhân viên">
+                <Card title="Người nhận" icon="users" sub="Chọn nhóm người nhận – số lượng đếm trực tiếp từ dữ liệu học sinh, giáo viên thật của trường">
                     {errs.audience && <p className="an-err">{errs.audience}</p>}
                     <div className="an-aud-grid">{GROUPS.map((g) => (
-                        <button key={g.k} className={`an-aud ${f[g.k] ? 'on' : ''}`} onClick={() => set({ [g.k]: !f[g.k] } as Partial<Form>)}>
+                        <button key={g.k} className={`an-aud ${f[g.k] ? 'on' : ''} ${g.k === 'to_parents' && !f.to_parents ? 'off' : ''}`} disabled={g.k === 'to_parents' && !f.to_parents} title={g.k === 'to_parents' ? 'Cổng phụ huynh hiện chỉ có trang tổng quan, chưa nhận được thông báo' : undefined} onClick={() => set({ [g.k]: !f[g.k] } as Partial<Form>)}>
                             <Icon n={g.icon} s={22} /><b>{g.label}</b><small>{g.hint}</small>{f[g.k] && aud ? <em>{fInt(aud[g.stat] as number)} người</em> : null}<i className="an-aud-tick"><Icon n="check" s={13} /></i>
                         </button>
                     ))}</div>

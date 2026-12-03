@@ -17,6 +17,11 @@ export const clearSession = () => {
     try { localStorage.removeItem('gv_token'); localStorage.removeItem('gv_user'); } catch {}
 };
 
+/** Lý do bị đẩy về trang đăng nhập (trang đăng nhập đọc và hiển thị 1 lần). */
+export const takeLoginNotice = (): string => {
+    try { const m = sessionStorage.getItem('gv_notice') || ''; sessionStorage.removeItem('gv_notice'); return m; } catch { return ''; }
+};
+
 export class ApiError extends Error {
     status: number; errors?: Record<string, string>;
     constructor(m: string, status: number, errors?: Record<string, string>) { super(m); this.status = status; this.errors = errors; }
@@ -37,7 +42,17 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
     try { json = await res.json(); } catch {}
     if (res.status === 401 && path !== 'login') {
         clearSession();
-        if (typeof window !== 'undefined') window.location.href = '/login/academic';
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+            // Chống vòng lặp: chỉ chuyển trang 1 lần trong 8 giây, và ghi lại lý do để trang đăng nhập hiển thị.
+            let recent = false;
+            try {
+                const last = Number(sessionStorage.getItem('gv_redirect_at') || 0);
+                recent = Date.now() - last < 8000;
+                sessionStorage.setItem('gv_notice', json?.message || 'Phiên đăng nhập không còn hiệu lực, vui lòng đăng nhập lại.');
+                if (!recent) sessionStorage.setItem('gv_redirect_at', String(Date.now()));
+            } catch {}
+            if (!recent) window.location.href = '/login/academic';
+        }
     }
     if (!res.ok) throw new ApiError(json?.message || 'Có lỗi xảy ra, vui lòng thử lại.', res.status, json?.errors);
     return (json?.data ?? json) as T;

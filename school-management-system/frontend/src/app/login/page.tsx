@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Be_Vietnam_Pro } from 'next/font/google';
@@ -12,9 +12,6 @@ const beVietnam = Be_Vietnam_Pro({
     variable: '--font-be-vietnam',
 });
 
-/* ======================================================
-   VAI TRÒ + TÀI KHOẢN DEMO
-   ====================================================== */
 /* ======================================================
    VAI TRÒ + TÀI KHOẢN DEMO
    ====================================================== */
@@ -53,7 +50,7 @@ const ROLES: Record<
         idLabel: 'Email Giáo vụ',
         idPlaceholder: 'giaovu@thpt.edu.vn',
         redirect: '/academic/dashboard',
-        roles: ['academic'],
+        roles: ['academic', 'giao_vu'],
         userName: 'Giáo vụ',
     },
     accountant: {
@@ -331,6 +328,29 @@ export default function LoginPage() {
     const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
 
+    // [MỚI] Trạng thái khóa tài khoản
+    const [remaining, setRemaining] = useState<number | null>(null);
+    const [permanent, setPermanent] = useState(false);
+    const [countdown, setCountdown] = useState(0);
+
+    useEffect(() => {
+        if (countdown <= 0) return;
+        const t = setInterval(() => setCountdown((c) => Math.max(0, c - 1)), 1000);
+        return () => clearInterval(t);
+    }, [countdown > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // [MỚI] Quay về đúng cổng: ưu tiên ?role=..., rồi cổng đăng nhập lần trước (localStorage hoặc cookie)
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const cookie = document.cookie.match(/(?:^|; )last_login_role=([^;]+)/)?.[1];
+        const q = params.get('role') || localStorage.getItem('last_login_role') || cookie;
+        if (q && q in ROLES) setRole(q as RoleKey);
+
+        const reason = params.get('reason');
+        if (reason === 'locked') setError('Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
+        if (reason === 'expired') setError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+    }, []);
+
     const current = ROLES[role];
 
     const changeRole = (key: RoleKey) => {
@@ -338,56 +358,181 @@ export default function LoginPage() {
         setIdentifier('');
         setPassword('');
         setError('');
+        setPermanent(false);
+        setCountdown(0);
+        setRemaining(null);
+    };
+
+    // [MỚI] Ghi nhớ cổng vừa dùng để đăng xuất quay về đúng tab
+    // (cookie vẫn còn kể cả khi localStorage bị xóa sạch lúc đăng xuất)
+    const rememberGate = (kind: 'sanctum' | 'staff' | 'student') => {
+        localStorage.setItem('auth_kind', kind);
+        localStorage.setItem('last_login_role', role);
+        document.cookie = `last_login_role=${role}; path=/; max-age=${60 * 60 * 24 * 90}; samesite=lax`;
     };
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (loading || countdown > 0 || permanent) return;
         setLoading(true);
         setError('');
+        setRemaining(null);
 
         try {
             const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
 
-            const res = await fetch(`${API}/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                },
-                body: JSON.stringify({
-                    identifier: identifier.trim(),
-                    password,
-                }),
-            });
+            // ---- Đăng nhập NHÂN VIÊN qua cổng /gv/login (bảng sm_staff_accounts) ----
+            // Giáo viên, giáo viên chủ nhiệm (cn0001...), Giáo vụ, BGH đều có tài khoản ở đây.
+            const STAFF_TAB: Partial<Record<RoleKey, string[]>> = {
+                bgh: ['principal', 'vice_principal'],
+                teacher: ['teacher', 'homeroom_teacher', 'department_head'],
+                academic: ['academic', 'giao_vu'],
+            };
+            const rawId = identifier.trim();
+            const username = rawId.toLowerCase().replace(/@thpt\.edu\.vn$/, '');
 
-            const json = await res.json();
+            const staffLogin = async (): Promise<boolean> => {
+                const r = await fetch(`${API}/gv/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+                const j: any = await r.json().catch(() => ({}));
+                const payload = j?.data ?? j;
+                const token: string | undefined = payload?.token;
+                if (!r.ok || !token) {
+                    setError(j?.message || (r.status === 429 ? 'Bạn thử quá nhiều lần. Vui lòng chờ một phút rồi thử lại.' : 'Mã đăng nhập hoặc mật khẩu không đúng.'));
+                    setPassword('');
+                    if (j?.permanent) setPermanent(true);
+                    if (j?.retry_after) setCountdown(Number(j.retry_after));
+                    if (typeof j?.remaining_attempts === 'number') setRemaining(j.remaining_attempts);
+                    return false;
+                }
+                const staff = payload?.staff ?? {};
+                const staffRole: string = staff.role || 'teacher';
+                const allowed = STAFF_TAB[role] || [];
+                if (!allowed.includes(staffRole)) {
+                    fetch(`${API}/gv/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } }).catch(() => {});
+                    setError('Tài khoản không đúng với vai trò đã chọn. Vui lòng chọn đúng vai trò của bạn.');
+                    setPassword('');
+                    return false;
+                }
+                const roles = [staffRole];
+                const user = { id: staff.id, name: staff.name || staff.full_name || current.userName, username: staff.username || username, email: username, role: staffRole };
+                ['token', 'gv_token', 'staff_token'].forEach((k) => { localStorage.setItem(k, token); sessionStorage.setItem(k, token); });
+                if (role === 'bgh') localStorage.setItem('bgh_token', token);
+                localStorage.setItem('user', JSON.stringify(user));
+                localStorage.setItem('gv_user', JSON.stringify({ ...user, role_label: role === 'bgh' ? 'Hiệu trưởng' : undefined }));
+                localStorage.setItem('roles', JSON.stringify(roles));
+                localStorage.setItem('current_role', role);
+                sessionStorage.setItem('user', JSON.stringify(user));
+                sessionStorage.setItem('roles', JSON.stringify(roles));
+                sessionStorage.setItem('current_role', role);
+                rememberGate('staff');
+                router.push(role === 'teacher' && staffRole === 'homeroom_teacher' ? '/homeroom/dashboard' : current.redirect);
+                return true;
+            };
 
-            if (!res.ok || !json.success) {
+            // ---- Học sinh: cổng riêng /hs/login (bảng sm_accounts) ----
+            const studentLogin = async () => {
+                const r = await fetch(`${API}/hs/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ username: rawId.toLowerCase(), password }),
+                });
+                const j: any = await r.json().catch(() => ({}));
+                if (!r.ok || !j?.data?.token) {
+                    setError(j?.message || (r.status === 429 ? 'Bạn thử quá nhiều lần. Vui lòng chờ một phút rồi thử lại.' : 'Mã học sinh hoặc mật khẩu không đúng.'));
+                    setPassword('');
+                    if (j?.permanent) setPermanent(true);
+                    if (j?.retry_after) setCountdown(Number(j.retry_after));
+                    if (typeof j?.remaining_attempts === 'number') setRemaining(j.remaining_attempts);
+                    return;
+                }
+                const d = j.data;
+                const st = d.student || {};
+                const className = st.class?.name || '';
+                const user = {
+                    id: st.id, name: st.name, full_name: st.name, username: rawId.toLowerCase(),
+                    student_code: st.code, code: st.code, class_name: className, class: className,
+                    grade: st.class?.grade, school_year: st.year?.label, gender: st.gender, birth_date: st.birth_date, roles: ['student'],
+                };
+                ['token', 'hs_token', 'user', 'roles', 'current_role'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+                localStorage.setItem('hs_token', d.token);
+                localStorage.setItem('token', d.token);
+                localStorage.setItem('user', JSON.stringify(user));
+                localStorage.setItem('roles', JSON.stringify(['student']));
+                localStorage.setItem('current_role', 'student');
+                if (d.must_change_password) localStorage.setItem('must_change_password', '1');
+                else localStorage.removeItem('must_change_password');
+                rememberGate('student');
+                router.push(current.redirect);
+            };
+            if (role === 'student') {
+                await studentLogin();
+                return;
+            }
+
+            // Giáo viên (kể cả chủ nhiệm): chỉ có tài khoản nhân viên → đi thẳng cổng /gv/login
+            if (role === 'teacher') {
+                await staffLogin();
+                return;
+            }
+
+            // Giáo vụ / BGH: thử cổng quản trị (auth/login) trước, không được thì thử cổng nhân viên
+            const doLogin = async (id: string) => {
+                const r = await fetch(`${API}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ identifier: id, password }),
+                });
+                const j = await r.json().catch(() => ({}));
+                return { res: r, json: j };
+            };
+            const loginId = (role === 'bgh' || role === 'academic') && rawId.includes('@') ? rawId.split('@')[0] : rawId;
+            const { res, json } = await doLogin(loginId);
+            const failed = !res.ok || json.success === false || !json.token;
+            if (failed && (role === 'bgh' || role === 'academic') && res.status !== 423 && res.status !== 429) {
+                if (await staffLogin()) return;
+                return;
+            }
+
+            if (failed) {
                 setError(json.message || 'Sai email/mã hoặc mật khẩu. Vui lòng kiểm tra lại.');
+                setPassword('');
+                if (json.permanent) setPermanent(true);
+                if (json.retry_after) setCountdown(Number(json.retry_after));
+                if (typeof json.remaining_attempts === 'number') setRemaining(json.remaining_attempts);
                 return;
             }
 
             const apiRoles: string[] = Array.isArray(json.roles) ? json.roles : [];
 
-            // Chưa gán role trong DB vẫn cho vào theo tab đang chọn
-            const matchRole =
-                apiRoles.length === 0 ||
-                apiRoles.some((r) => current.roles.includes(r));
+            // BẮT BUỘC có vai trò khớp với tab đang chọn
+            const matchRole = apiRoles.some((r) => current.roles.includes(r));
 
             if (!matchRole) {
-                setError('Tài khoản không đúng với vai trò đã chọn.');
+                // Thu hồi token vừa cấp để không dùng lại được
+                fetch(`${API}/auth/logout`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${json.token}`, Accept: 'application/json' },
+                }).catch(() => {});
+                setError(
+                    apiRoles.length === 0
+                        ? 'Tài khoản chưa được cấp vai trò. Vui lòng liên hệ quản trị viên.'
+                        : 'Tài khoản không đúng với vai trò đã chọn. Vui lòng chọn đúng vai trò của bạn.'
+                );
+                setPassword('');
                 return;
             }
 
             localStorage.setItem('token', json.token);
             localStorage.setItem('user', JSON.stringify(json.user));
-            localStorage.setItem(
-                'roles',
-                JSON.stringify(apiRoles.length ? apiRoles : current.roles)
-            );
+            localStorage.setItem('roles', JSON.stringify(apiRoles));
             localStorage.setItem('current_role', role);
+            rememberGate('sanctum');
 
-            if (role === 'bgh' || apiRoles.includes('principal') || apiRoles.includes('vice_principal') || current.roles.includes('principal')) {
+            if (role === 'bgh' || apiRoles.includes('principal') || apiRoles.includes('vice_principal')) {
                 localStorage.setItem('bgh_token', json.token);
                 localStorage.setItem('gv_token', json.token);
                 localStorage.setItem('staff_token', json.token);
@@ -542,6 +687,24 @@ export default function LoginPage() {
                             </div>
                         )}
 
+                        {/* [MỚI] Thông báo khóa tài khoản */}
+                        {countdown > 0 && (
+                            <div className="login-error" role="status">
+                                Tạm khóa, thử lại sau {Math.floor(countdown / 60)}:{String(countdown % 60).padStart(2, '0')}.
+                                Nếu sau đó vẫn nhập sai, tài khoản sẽ bị khóa và cần quản trị viên mở.
+                            </div>
+                        )}
+                        {permanent && (
+                            <div className="login-error" role="status">
+                                Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên nhà trường để mở khóa.
+                            </div>
+                        )}
+                        {remaining !== null && countdown === 0 && !permanent && (
+                            <div className="login-error" role="status">
+                                Bạn còn {remaining} lần thử trước khi bị khóa.
+                            </div>
+                        )}
+
                         <div className="form-group">
                             <label htmlFor="identifier">{current.idLabel}</label>
                             <div className="input-wrap">
@@ -550,7 +713,7 @@ export default function LoginPage() {
                                     id="identifier"
                                     type="text"
                                     value={identifier}
-                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    onChange={(e) => { setIdentifier(e.target.value); setPermanent(false); setCountdown(0); }}
                                     placeholder={current.idPlaceholder}
                                     autoComplete="username"
                                     required
@@ -594,7 +757,11 @@ export default function LoginPage() {
                             <Link href="/forgot-password">Quên mật khẩu?</Link>
                         </div>
 
-                        <button type="submit" className="btn-login" disabled={loading || !identifier || !password}>
+                        <button
+                            type="submit"
+                            className="btn-login"
+                            disabled={loading || !identifier || !password || countdown > 0 || permanent}
+                        >
                             {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
                             {!loading && (
                                 <span className="arrow">

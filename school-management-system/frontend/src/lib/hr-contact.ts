@@ -12,9 +12,10 @@ async function call<T>(method: string, path: string, body?: unknown, params?: Pa
     const token = getToken();
     const q = new URLSearchParams();
     Object.entries(params || {}).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '' && v !== false) q.set(k, String(v)); });
+    const url = `${BASE}${path.startsWith('/') ? path : '/' + path}${q.toString() ? '?' + q.toString() : ''}`; // luôn có dấu / giữa BASE và đường dẫn
     let res: Response;
     try {
-        res = await fetch(`${BASE}${path}${q.toString() ? '?' + q.toString() : ''}`, {
+        res = await fetch(url, {
             method, cache: 'no-store', body: body !== undefined ? JSON.stringify(body) : undefined,
             headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });

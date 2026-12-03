@@ -1,0 +1,9 @@
+---
+description: Quy tắc khi viết giao diện
+globs: frontend/**,**/*.tsx,**/*.jsx,**/*.vue,**/*.css
+alwaysApply: false
+---
+- Component nhỏ, một việc; gọi API qua một lớp riêng.
+- Mọi màn hình dữ liệu có đủ trạng thái: tải / lỗi / rỗng / có dữ liệu.
+- Không dùng innerHTML/dangerouslySetInnerHTML với dữ liệu người dùng; không để bí mật trong mã frontend.
+- Giữ nguyên thư viện UI và phong cách của dự án. Xem skill `frontend-dev`, `ui-ux-review`.

@@ -47,7 +47,7 @@ export default function ReassignModal({ csId, ctx, onClose }: { csId: number; ct
                                      onClick={() => { if (!blocked) { setSel(c.id); setOverload(''); setErr(''); } }} role="radio" aria-checked={sel === c.id}>
                                     <input type="radio" readOnly checked={sel === c.id} disabled={blocked} />
                                     <div>
-                                        <b>{c.name} {c.current && <span className="as-pill">Đang phụ trách</span>} {c.homeroom && <span className="as-pill a">GVCN {c.homeroom}</span>}</b>
+                                        <b>{c.name} {c.current && <span className="as-pill">Đang phụ trách</span>} {c.class_homeroom ? <span className="as-pill g">GVCN lớp này</span> : c.homeroom && <span className="as-pill a">GVCN {c.homeroom}</span>}</b>
                                         <span className="as-sub">{c.code} · đang dạy {c.classes} lớp</span>
                                         {c.conflicts.length > 0 && <span className="as-sub" style={{ color: '#be123c' }}>Trùng lịch: lớp {c.conflicts[0].class_name} – {c.conflicts[0].label}{c.conflicts.length > 1 ? ` (+${c.conflicts.length - 1})` : ''}</span>}
                                     </div>

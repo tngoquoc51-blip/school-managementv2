@@ -1,0 +1,8 @@
+---
+description: Quy tắc khi viết test
+globs: **/tests/**,**/test/**,**/*.test.*,**/*.spec.*,**/test_*.py
+alwaysApply: false
+---
+- Mỗi test kiểm một hành vi; Arrange–Act–Assert; tên mô tả hành vi.
+- Phủ: đường đúng, null/rỗng, biên, lỗi, quyền. Không phụ thuộc thứ tự; không dùng DB/mạng thật cho unit test.
+- Không sửa test cho khớp code sai. Xem skill `write-tests`, `tdd-workflow`, `e2e-api-testing`.

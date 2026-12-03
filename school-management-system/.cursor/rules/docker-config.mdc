@@ -1,0 +1,8 @@
+---
+description: Quy tắc khi sửa Docker và cấu hình triển khai
+globs: **/Dockerfile*,**/docker-compose*.yml,**/.env.example
+alwaysApply: false
+---
+- Image có phiên bản cố định (không `latest`); multi-stage; không chạy bằng root; có `.dockerignore`.
+- Bí mật qua biến môi trường; không commit `.env`; cập nhật `.env.example`.
+- Hỏi trước khi chạy lệnh xóa dữ liệu (`down -v`). Xem skill `docker-deploy`.

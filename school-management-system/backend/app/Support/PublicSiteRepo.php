@@ -100,6 +100,7 @@ class PublicSiteRepo
             'summary' => $r['summary'], 'tone' => $r['tone'], 'featured' => (int) $r['is_featured'] === 1,
             'date' => substr((string) $r['published_at'], 0, 10), 'event_date' => $r['event_date'], 'event_place' => $r['event_place'],
             'views' => (int) $r['views'],
+            'cover' => preg_match('#^(/[A-Za-z0-9._\-/]+|https?://\S+)$#', (string) ($r['cover'] ?? '')) ? $r['cover'] : null,
         ];
         if ($full) {
             $o['paragraphs'] = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', str_replace('\n', "\n", (string) $r['body'])) ?: []), fn ($x) => $x !== ''));
@@ -115,7 +116,7 @@ class PublicSiteRepo
         $q = $this->clean($f['q'] ?? '', 60);
         $per = max(1, min(self::MAX_PER, (int) ($f['per_page'] ?? self::PER_PAGE)));
         $page = max(1, (int) ($f['page'] ?? 1));
-        $w = ['is_published = 1', 'published_at <= ?'];
+        $w = ['is_published = 1', 'deleted_at IS NULL', "audience = 'public'", 'published_at <= ?'];
         $p = [$this->ts()];
         if ($kind !== '') { $w[] = 'kind = ?'; $p[] = $kind; }
         if ($cat !== '') { $w[] = 'category = ?'; $p[] = $cat; }
@@ -125,7 +126,7 @@ class PublicSiteRepo
         $pages = max(1, (int) ceil($total / $per));
         $page = min($page, $pages);
         $rows = $this->all("SELECT * FROM sm_news WHERE $where ORDER BY is_featured DESC, published_at DESC, id DESC LIMIT $per OFFSET " . (($page - 1) * $per), $p);
-        $cats = array_column($this->all('SELECT category, COUNT(*) AS n FROM sm_news WHERE is_published = 1 AND published_at <= ? GROUP BY category ORDER BY n DESC', [$this->ts()]), 'category');
+        $cats = array_column($this->all('SELECT category, COUNT(*) AS n FROM sm_news WHERE is_published = 1 AND deleted_at IS NULL AND audience = \'public\' AND published_at <= ? GROUP BY category ORDER BY n DESC', [$this->ts()]), 'category');
         return ['items' => array_map(fn ($r) => $this->newsRow($r), $rows), 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => $per, 'categories' => $cats];
     }
 
@@ -133,7 +134,7 @@ class PublicSiteRepo
     public function events(int $limit = 5): array
     {
         $limit = max(1, min(20, $limit));
-        $rows = $this->all("SELECT * FROM sm_news WHERE is_published = 1 AND kind = 'event' AND event_date >= ? ORDER BY event_date ASC LIMIT $limit", [date('Y-m-d', $this->now())]);
+        $rows = $this->all("SELECT * FROM sm_news WHERE is_published = 1 AND deleted_at IS NULL AND audience = 'public' AND kind = 'event' AND event_date >= ? ORDER BY event_date ASC LIMIT $limit", [date('Y-m-d', $this->now())]);
         return array_map(fn ($r) => $this->newsRow($r), $rows);
     }
 
@@ -141,13 +142,13 @@ class PublicSiteRepo
     public function newsOne(string $slug): ?array
     {
         $slug = $this->clean($slug, 160);
-        $r = $this->one('SELECT * FROM sm_news WHERE slug = ? AND is_published = 1 AND published_at <= ?', [$slug, $this->ts()]);
+        $r = $this->one('SELECT * FROM sm_news WHERE slug = ? AND is_published = 1 AND deleted_at IS NULL AND audience = \'public\' AND published_at <= ?', [$slug, $this->ts()]);
         if (!$r) {
             return null;
         }
         $this->pdo->prepare('UPDATE sm_news SET views = views + 1 WHERE id = ?')->execute([$r['id']]);
         $r['views'] = (int) $r['views'] + 1;
-        $rel = $this->all('SELECT * FROM sm_news WHERE is_published = 1 AND published_at <= ? AND id <> ? ORDER BY (category = ?) DESC, published_at DESC LIMIT 3', [$this->ts(), $r['id'], $r['category']]);
+        $rel = $this->all('SELECT * FROM sm_news WHERE is_published = 1 AND deleted_at IS NULL AND audience = \'public\' AND published_at <= ? AND id <> ? ORDER BY (category = ?) DESC, published_at DESC LIMIT 3', [$this->ts(), $r['id'], $r['category']]);
         return ['item' => $this->newsRow($r, true), 'related' => array_map(fn ($x) => $this->newsRow($x), $rel)];
     }
 

@@ -12,6 +12,7 @@ use Modules\BghClasses\Controllers\BghClassController as C;
 
 // ----------------------------- ĐỌC -----------------------------
 Route::get('meta', [C::class, 'meta']);
+Route::get('pulse', [C::class, 'pulse']);
 Route::get('overview', [C::class, 'overview']);
 Route::get('teachers', [C::class, 'teachers']);
 Route::get('transfers', [C::class, 'transfers']);

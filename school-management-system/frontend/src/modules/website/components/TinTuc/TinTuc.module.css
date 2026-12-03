@@ -192,3 +192,42 @@
 @media (prefers-reduced-motion: reduce) {
     .page .tile, .page .btn, .page .more svg { transition: none; }
 }
+/* ---------- ảnh bìa bài viết ---------- */
+.page .cover.hasImg { background-repeat: no-repeat; overflow: hidden; box-shadow: inset 0 -56px 70px -50px rgba(0, 0, 0, .35); transition: filter .25s; }
+.page .tile:hover .cover.hasImg { filter: brightness(1.06) saturate(1.08); }
+
+/* Banner đầu bài: ảnh lớn rộng hết chiều ngang, tiêu đề chữ trắng nằm trên ảnh */
+.page .postBanner { position: relative; display: flex; align-items: flex-end; min-height: clamp(340px, 46vw, 540px); overflow: hidden; background: #0b2545; color: #fff; }
+.page .postBannerImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; animation: postZoom 18s ease-out both; }
+.page .postBannerShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 24, 48, .28) 0%, rgba(6, 24, 48, .12) 30%, rgba(6, 24, 48, .72) 78%, rgba(6, 24, 48, .92) 100%); }
+.page .postBannerIn { position: relative; z-index: 1; display: grid; justify-items: start; gap: 14px; padding-top: 96px; padding-bottom: clamp(88px, 8vw, 112px); }
+.page .postBanner .crumb, .page .postBanner .crumb a, .page .postBanner .crumb b { color: rgba(255, 255, 255, .88); }
+.page .postBanner .crumb a:hover { color: #fff; text-decoration: underline; }
+.page .postBanner .tag { background: rgba(255, 255, 255, .95); color: var(--c-pri-d); }
+.page .postBanner .kindLite { background: rgba(255, 255, 255, .2); color: #fff; backdrop-filter: blur(6px); }
+.page .postBanner h1 { color: #fff; font-size: clamp(2rem, 4.4vw, 3.6rem); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; max-width: 22ch; text-shadow: 0 2px 22px rgba(0, 0, 0, .45); }
+.page .postBanner .postMeta { color: rgba(255, 255, 255, .92); }
+@keyframes postZoom { from { transform: scale(1.07); } to { transform: scale(1); } }
+
+/* Phần nội dung: thẻ trắng bo góc nổi lên chồng nhẹ vào banner */
+.page .postUp .postMain { position: relative; z-index: 2; margin-top: -76px; padding: clamp(24px, 3.6vw, 52px); background: #fff; border-radius: 28px; box-shadow: 0 34px 80px -44px rgba(10, 58, 110, .55), 0 0 0 1px rgba(15, 98, 165, .08); }
+.page .postUp .aside { margin-top: 28px; }
+.page .postLead { font-size: clamp(1.15rem, .6vw + 1rem, 1.4rem); line-height: 1.65; font-weight: 600; color: var(--c-ink); padding: 4px 0 4px 20px; border-left: 5px solid var(--c-pri-d); max-width: 62ch; }
+.page .postUp .prose p:first-child { font-size: inherit; font-weight: inherit; color: inherit; }
+@media (max-width: 900px) {
+    .page .postBannerIn { padding-top: 64px; padding-bottom: 72px; }
+    .page .postUp .postMain { margin-top: -44px; border-radius: 22px; }
+    .page .postUp .aside { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .page .postBannerImg { animation: none; } }
+/* ---------- trang bài viết kiểu báo: tiêu đề rõ ở trên, ảnh nét không cắt ở dưới ---------- */
+.page .postHead { background: #fff; padding: clamp(36px, 5vw, 60px) 0 clamp(20px, 3vw, 32px); }
+.page .postHead .container { display: grid; justify-items: start; gap: 14px; }
+.page .postHead .kindLite { background: var(--c-tint); color: var(--c-pri-d); }
+.page .postHead h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.028em; max-width: 26ch; color: var(--c-ink); }
+.page .postLeadTop { font-size: clamp(1.1rem, .5vw + 1rem, 1.3rem); line-height: 1.65; color: #3d556d; max-width: 64ch; }
+.page .postHead .postMeta { color: var(--c-mute); }
+.page .postFigure { position: relative; margin: 0 0 12px; height: clamp(260px, 44vw, 560px); border-radius: 24px; overflow: hidden; display: grid; place-items: center; background: #0b2545; box-shadow: 0 30px 70px -40px rgba(10, 58, 110, .6); }
+.page .postFigureBg { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(.8) saturate(1.25); }
+.page .postFigureImg { position: relative; z-index: 1; display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+@media (max-width: 640px) { .page .postFigure { border-radius: 16px; } }

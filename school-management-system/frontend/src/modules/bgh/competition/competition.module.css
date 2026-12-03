@@ -1,4 +1,4 @@
-﻿/* ===== Thi đua — dùng khung chung của Nhật ký (logs.module.css) + bảng màu cam vàng "cúp thi đua" ===== */
+/* ===== Thi đua — dùng khung chung của Nhật ký (logs.module.css) + bảng màu cam vàng "cúp thi đua" ===== */
 div.skin[data-theme='light'] {
     --bg: #f0f9ff; --bg2: #e0f2fe; --panel: #ffffff; --panel2: #f8fafc; --line: #dbe7f1; --line2: #cbd5e1;
     --text: #0f172a; --muted: #64748b; --faint: #94a3b8;
@@ -39,8 +39,10 @@ div.skin[data-theme='light'] [class*='tabBtn'][class*='active'] { box-shadow: 0 
 .heroStats { display: flex; gap: 12px; flex-wrap: wrap; margin-left: auto; }
 .heroStat { background: rgba(255, 255, 255, .17); border: 1px solid rgba(255, 255, 255, .3); border-radius: 15px; padding: 10px 17px; min-width: 112px; backdrop-filter: blur(4px); }
 .heroStat b { display: block; font-size: 23px; line-height: 1.1; } .heroStat span { font-size: 12px; opacity: .92; }
-.heroBtn { background: #fff; color: #0c4a6e; border: 0; font-weight: 700; }
-.heroBtn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); }
+.hero .heroBtn { background: #fff; color: #0c4a6e; border: 0; font-weight: 700; box-shadow: 0 4px 12px rgba(8, 47, 73, 0.18); }
+.hero .heroBtn:hover:not(:disabled) { background: #f0f9ff; color: #082f49; border-color: transparent; }
+.hero .heroBtn.ghost { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: none; }
+.hero .heroBtn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); color: #fff; border-color: rgba(255, 255, 255, 0.85); }
 
 /* ----- Thanh công cụ, chip ----- */
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -169,7 +171,7 @@ textarea.input { resize: vertical; min-height: 78px; line-height: 1.5; }
 @media (max-width: 1100px) { .hero { flex-direction: column; align-items: flex-start; } .heroStats { margin-left: 0; } .grid2 { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
     .fg2, .fg3 { grid-template-columns: 1fr; } .wide { border-radius: 0; } .podium { grid-template-columns: 1fr; } .pod { min-height: 0 !important; border-radius: 16px; }
-    .gbar { grid-template-columns: 1fr; gap: 4px; } .critRow { grid-template-columns: 1fr; } .logRow { grid-template-columns: 1fr; gap: 2px; } .heroBtn { background: #fff; color: #0c4a6e; border: 0; font-weight: 700; }
+    .gbar { grid-template-columns: 1fr; gap: 4px; } .critRow { grid-template-columns: 1fr; } .logRow { grid-template-columns: 1fr; gap: 2px; } .hero .heroBtn { background: #fff; color: #0c4a6e; border: 0; font-weight: 700; }
 }
 @media print {
     .noPrint { display: none !important; } .printOnly { display: block; }

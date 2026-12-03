@@ -50,7 +50,16 @@ function App() {
     tabRef.current = tab;
     const [creating, setCreating] = useState(false);
 
-    const refresh = useCallback(() => setTick((t) => t + 1), []);
+    // ---- tự động cập nhật dữ liệu từ máy chủ ----
+    const [auto, setAuto] = useState(true);
+    const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+    const [justUpdated, setJustUpdated] = useState(false);
+    const stampRef = useRef('');
+    const lastFullRef = useRef(Date.now());
+
+    const refresh = useCallback(() => { lastFullRef.current = Date.now(); setTick((t) => t + 1); }, []);
+    useEffect(() => { try { if (localStorage.getItem('bc_auto') === '0') setAuto(false); } catch { /* bỏ qua */ } }, []);
+    const toggleAuto = () => setAuto((v) => { const n = !v; try { localStorage.setItem('bc_auto', n ? '1' : '0'); } catch { /* bỏ qua */ } return n; });
 
     useEffect(() => {
         cApi.meta().then((m) => {
@@ -62,7 +71,7 @@ function App() {
     useEffect(() => {
         if (!yearId) return;
         let live = true;
-        cApi.classes({ year_id: yearId, semester, days, per_page: 100 }).then((r) => { if (live) setClasses(r.data); }).catch((e) => toast('error', 'Không tải được danh sách lớp', errMsg(e)));
+        cApi.classes({ year_id: yearId, semester, days, per_page: 100 }).then((r) => { if (live) { setClasses(r.data); setUpdatedAt(new Date()); } }).catch((e) => toast('error', 'Không tải được danh sách lớp', errMsg(e)));
         return () => { live = false; };
     }, [yearId, semester, days, tick, toast]);
 
@@ -72,6 +81,35 @@ function App() {
         const state = { bc: 1, open: cls ? 1 : 0 };
         if (mode === 'push') window.history.pushState(state, '', hashOf(t, cls)); else window.history.replaceState(state, '', hashOf(t, cls));
     }, []);
+    // ghi nhớ dấu vân tay sau mỗi lần tải để lần hỏi tiếp theo so sánh
+    useEffect(() => {
+        if (!yearId) return;
+        cApi.pulse(yearId).then((r) => { stampRef.current = r.stamp; }).catch(() => { /* bỏ qua */ });
+    }, [yearId, tick]);
+
+    // hỏi máy chủ mỗi 30 giây (và khi quay lại tab): dữ liệu đổi thì tải lại; 5 phút tải lại toàn bộ một lần
+    useEffect(() => {
+        if (!yearId || !auto) return;
+        let busy = false;
+        const check = async () => {
+            if (busy || document.hidden) return;
+            busy = true;
+            try {
+                if (Date.now() - lastFullRef.current > 5 * 60 * 1000) { refresh(); setJustUpdated(true); return; }
+                const r = await cApi.pulse(yearId);
+                if (stampRef.current && r.stamp !== stampRef.current) { stampRef.current = r.stamp; refresh(); setJustUpdated(true); }
+                else if (!stampRef.current) stampRef.current = r.stamp;
+            } catch { /* mất mạng tạm thời: lần sau thử lại */ } finally { busy = false; }
+        };
+        const id = window.setInterval(check, 30000);
+        const onVisible = () => { if (!document.hidden) check(); };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', onVisible);
+        return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); };
+    }, [yearId, auto, refresh]);
+
+    useEffect(() => { if (!justUpdated) return; const t = window.setTimeout(() => setJustUpdated(false), 4000); return () => window.clearTimeout(t); }, [justUpdated]);
+
     const go = useCallback((t: TabId, filters?: Record<string, string | boolean>) => { if (filters) setPreset({ nonce: Date.now(), filters }); nav(t, null); }, [nav]);
     const openClass = useCallback((id: number, t?: DetailTab) => nav(tabRef.current, { id, tab: t }), [nav]);
     const closeClass = useCallback(() => {
@@ -116,7 +154,11 @@ function App() {
                             </select>
                             <Seg value={String(semester)} label="Học kỳ" onChange={(v) => setSemester(Number(v))} options={(semesters.length ? semesters : [{ code: 1 }, { code: 2 }] as { code: number }[]).map((s) => ({ v: String(s.code), label: `HK${s.code}` }))} />
                             <select className="bc-sel" aria-label="Số ngày tính chuyên cần" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[14, 30, 60, 90].map((d) => <option key={d} value={d}>Chuyên cần {d} ngày</option>)}</select>
-                            <button className="bc-btn" onClick={refresh} title="Tải lại số liệu"><Icon n="refresh" /> Làm mới</button>
+                            <button className={`bc-live${auto ? '' : ' off'}${justUpdated ? ' flash' : ''}`} onClick={toggleAuto} aria-pressed={auto}
+                                    title={auto ? 'Số liệu tự cập nhật khi dữ liệu trong hệ thống thay đổi. Bấm để tắt.' : 'Đang tắt tự cập nhật. Bấm để bật.'}>
+                                <i />{justUpdated ? 'Vừa cập nhật' : auto ? 'Tự động cập nhật' : 'Tự cập nhật: tắt'}{updatedAt && !justUpdated ? ` · ${updatedAt.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : ''}
+                            </button>
+                            <button className="bc-btn" onClick={refresh} title="Tải lại số liệu ngay"><Icon n="refresh" /> Làm mới</button>
                         </div>
                     </header>
 

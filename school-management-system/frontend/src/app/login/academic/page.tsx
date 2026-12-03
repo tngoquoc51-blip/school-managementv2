@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Be_Vietnam_Pro } from 'next/font/google';
-import { api, getToken, saveSession } from '../../academic/_lib/api';
+import { api, clearSession, getStaff, getToken, saveSession, takeLoginNotice } from '../../academic/_lib/api';
 import './academic-login.css';
 
 const font = Be_Vietnam_Pro({
@@ -22,7 +22,18 @@ export default function AcademicLoginPage() {
     const [err, setErr] = useState('');
 
     useEffect(() => {
-        if (getToken()) router.replace('/academic/dashboard');
+        // Hiển thị lý do bị đẩy về đây (nếu có), rồi chỉ vào Dashboard khi máy chủ XÁC NHẬN phiên còn hợp lệ.
+        // Phiên hỏng / sai vai trò bị xóa -> không còn vòng lặp chuyển trang.
+        const notice = takeLoginNotice();
+        if (notice) setErr(notice);
+        if (getToken() && getStaff()) {
+            api('me')
+                .then(() => router.replace('/academic/dashboard'))
+                .catch((ex: any) => {
+                    clearSession();
+                    if (ex?.status === 401 || ex?.status === 403) setErr((e) => e || ex?.message || 'Phiên đăng nhập không hợp lệ, vui lòng đăng nhập lại.');
+                });
+        } else if (getToken() || getStaff()) clearSession();
     }, [router]);
 
     const submit = async (e: FormEvent) => {
@@ -133,12 +144,7 @@ export default function AcademicLoginPage() {
                         </button>
                     </form>
 
-                    <p className="al-hint">
-                        Demo: <code>giaovu</code> / <code>123456</code> (nếu API local hỗ trợ)
-                    </p>
-                    <p className="al-foot">
-                        Chưa có tài khoản? Liên hệ quản trị hệ thống để được cấp.
-                    </p>
+
                 </div>
             </main>
         </div>

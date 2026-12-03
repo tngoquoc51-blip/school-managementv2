@@ -21,7 +21,7 @@ class WaiverController extends Controller
     // ------------------------------------------------------------ helpers
     private function roles(Request $r): array
     {
-        $u = $r->user();
+        $u = $r->user() ?: $r->attributes->get('staff');
         if (!$u) return [];
         $roles = method_exists($u, 'getRoleNames') ? $u->getRoleNames()->all() : [];
         if (!empty($u->role)) $roles[] = $u->role;
@@ -30,7 +30,7 @@ class WaiverController extends Controller
 
     private function actor(Request $r): string
     {
-        $u = $r->user();
+        $u = $r->user() ?: $r->attributes->get('staff');
         return (string) ($u->full_name ?? $u->name ?? $u->username ?? $u->email ?? 'Hệ thống');
     }
 

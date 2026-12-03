@@ -1,0 +1,7 @@
+---
+description: Quy tắc kỹ sư phần mềm chung cho dự án
+alwaysApply: true
+---
+Luôn đọc và tuân theo toàn bộ quy tắc trong file `AGENTS.md` ở thư mục gốc dự án.
+Trả lời bằng tiếng Việt. Khi gặp tình huống khớp một skill trong bảng ở mục 9 của AGENTS.md,
+mở file `skills/<tên-skill>/SKILL.md` (hoặc `.claude/skills/<tên-skill>/SKILL.md`) và làm theo.

@@ -15,6 +15,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // API không bao giờ redirect về trang login
         $middleware->redirectGuestsTo(fn () => null);
 
+        // ===== [MỚI] Bảo mật đăng nhập =====
+        $middleware->alias([
+            'role.is'       => \Modules\Auth\Middleware\EnsureRole::class,
+            'module.access' => \Modules\Auth\Middleware\EnsureModuleAccess::class, // tùy chọn
+        ]);
+        // Khóa tài khoản có hiệu lực ngay trên MỌI module
+        $middleware->appendToGroup('api', \Modules\Auth\Middleware\EnsureAccountActive::class);
+        // ===================================
+
         // Nhật ký hệ thống
         $middleware->appendToGroup('api', \App\Http\Middleware\AuditApiRequests::class);
 

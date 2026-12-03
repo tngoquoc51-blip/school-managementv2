@@ -15,6 +15,8 @@ class AssignService
     public const MIN = 12;   // dưới mức này: thiếu giờ
     public const STD = 17;   // định mức chuẩn tiết/tuần
     public const MAX = 19;   // vượt mức này: quá tải
+    /** Môn do giáo viên chủ nhiệm phụ trách, không gắn với chuyên môn riêng (HĐ trải nghiệm, hướng nghiệp). */
+    public const OPEN_CODES = ['HDTN'];
     public const WEEKDAY = [2 => 'Thứ 2', 3 => 'Thứ 3', 4 => 'Thứ 4', 5 => 'Thứ 5', 6 => 'Thứ 6', 7 => 'Thứ 7', 8 => 'Chủ nhật'];
 
     private function all(string $sql, array $b = []): array
@@ -67,6 +69,12 @@ class AssignService
         return $out;
     }
 
+    /** ID các môn không yêu cầu chuyên môn riêng. */
+    public function openSubjectIds(): array
+    {
+        return array_map('intval', DB::table('sm_subjects')->whereIn('code', self::OPEN_CODES)->pluck('id')->all());
+    }
+
     /** subject_id => [teacher_id,...] những giáo viên đang hoạt động đủ chuyên môn. */
     public function qualified(): array
     {
@@ -76,6 +84,11 @@ class AssignService
             JOIN sm_teachers t ON t.id = x.teacher_id AND t.status = 'active'");
         $m = [];
         foreach ($rows as $r) $m[(int) $r['subject_id']][] = (int) $r['teacher_id'];
+        $open = $this->openSubjectIds();
+        if ($open) {
+            $all = array_map('intval', array_column($this->all("SELECT id FROM sm_teachers WHERE status = 'active'"), 'id'));
+            foreach ($open as $sid) $m[$sid] = $all;
+        }
         return $m;
     }
 
@@ -168,7 +181,7 @@ class AssignService
         $unqualified = $this->all("SELECT cs.id AS cs_id, c.name AS class_name, sb.name AS subject, t.full_name AS teacher
             FROM sm_class_subjects cs JOIN sm_classes c ON c.id = cs.class_id AND c.school_year_id = ?
             JOIN sm_subjects sb ON sb.id = cs.subject_id JOIN sm_teachers t ON t.id = cs.teacher_id
-            WHERE t.main_subject_id <> cs.subject_id
+            WHERE sb.code NOT IN ('HDTN') AND t.main_subject_id <> cs.subject_id
               AND NOT EXISTS (SELECT 1 FROM sm_tch_subjects ts WHERE ts.teacher_id = cs.teacher_id AND ts.subject_id = cs.subject_id)", [$year]);
         $inactive = $this->all("SELECT cs.id AS cs_id, c.name AS class_name, sb.name AS subject, t.full_name AS teacher
             FROM sm_class_subjects cs JOIN sm_classes c ON c.id = cs.class_id AND c.school_year_id = ?
@@ -352,6 +365,7 @@ class AssignService
         if (!$cs) return null;
         $year = (int) $cs['school_year_id'];
         $loads = $this->loads($year);
+        $homeId = (int) DB::table('sm_classes')->where('id', $cs['class_id'])->value('homeroom_teacher_id');
         $list = [];
         foreach ($this->qualified()[(int) $cs['subject_id']] ?? [] as $tid) {
             $t = $loads[$tid] ?? null; if (!$t) continue;
@@ -360,7 +374,7 @@ class AssignService
             $after = $t['periods'] + ($cur ? 0 : (int) $cs['periods']);
             $list[] = ['id' => $tid, 'code' => $t['code'], 'name' => $t['full_name'], 'periods' => $t['periods'], 'classes' => $t['classes'],
                 'level' => $t['level'], 'after' => $after, 'after_level' => self::level($after), 'current' => $cur,
-                'conflicts' => $conf, 'homeroom' => $t['homeroom']['name'] ?? null];
+                'conflicts' => $conf, 'homeroom' => $t['homeroom']['name'] ?? null, 'class_homeroom' => $tid === $homeId];
         }
         usort($list, fn ($a, $b) => [$b['current'], count($a['conflicts']) > 0, $a['periods']] <=> [$a['current'], count($b['conflicts']) > 0, $b['periods']]);
         return ['cs' => $cs, 'candidates' => $list, 'limits' => ['min' => self::MIN, 'std' => self::STD, 'max' => self::MAX]];
@@ -468,12 +482,13 @@ class AssignService
             JOIN sm_subjects sb ON sb.id = cs.subject_id", [$year]);
         $work = []; foreach ($loads as $id => $t) $work[$id] = $t['periods'];
         $moved = [];
+        $open = $this->openSubjectIds();
         $donors = array_filter($loads, fn ($t) => $t['status'] === 'active' && $t['periods'] > self::STD);
         uasort($donors, fn ($a, $b) => $b['periods'] <=> $a['periods']);
         $proposals = [];
         foreach ($donors as $did => $d) {
             foreach ($assign as $a) {
-                if ((int) $a['teacher_id'] !== $did || isset($moved[$a['id']])) continue;
+                if ((int) $a['teacher_id'] !== $did || isset($moved[$a['id']]) || in_array((int) $a['subject_id'], $open, true)) continue;
                 if ($work[$did] <= self::STD) break;
                 $p = (int) $a['periods'];
                 $best = null;

@@ -45,13 +45,26 @@ class AcademicNoticeDelivery
         return (int) (DB::table('sm_school_years')->where('is_current', 1)->value('id') ?: DB::table('sm_school_years')->max('id'));
     }
 
+    /** Mốc bật cầu giao nhận (lưu ở dòng notice_id = 0). Thông báo gửi trước mốc này KHÔNG bị đẩy ra cổng người dùng. */
+    private function cutoff(): string
+    {
+        $c = DB::table('sm_av_notice_delivery')->where('notice_id', 0)->value('delivered_at');
+        if (! $c) {
+            $c = $this->now();
+            DB::table('sm_av_notice_delivery')->insertOrIgnore(['notice_id' => 0, 'delivered_at' => $c]);
+        }
+
+        return (string) $c;
+    }
+
     public function run(): void
     {
+        $cut = $this->cutoff();
         $this->cleanOrphans();
 
         // 1) Thông báo đã gửi nhưng chưa được giao
         $fresh = DB::table('sm_nt_notices as n')->leftJoin('sm_av_notice_delivery as d', 'd.notice_id', '=', 'n.id')
-            ->where('n.status', 'sent')->where('n.code', 'not like', 'TB-DEMO-%')->whereNull('d.id')->select('n.*')->get();
+            ->where('n.status', 'sent')->where('n.code', 'not like', 'TB-DEMO-%')->where('n.sent_at', '>=', $cut)->whereNull('d.id')->select('n.*')->get();
         foreach ($fresh as $n) {
             DB::transaction(fn () => $this->deliver($n));
         }
@@ -215,7 +228,7 @@ class AcademicNoticeDelivery
 
     private function cleanOrphans(): void
     {
-        $orph = DB::table('sm_av_notice_delivery as d')->leftJoin('sm_nt_notices as n', 'n.id', '=', 'd.notice_id')->whereNull('n.id')->select('d.*')->get();
+        $orph = DB::table('sm_av_notice_delivery as d')->leftJoin('sm_nt_notices as n', 'n.id', '=', 'd.notice_id')->where('d.notice_id', '>', 0)->whereNull('n.id')->select('d.*')->get();
         foreach ($orph as $d) {
             DB::transaction(function () use ($d) {
                 $hr = $this->hrIds($d->notice_id);
@@ -241,7 +254,9 @@ class AcademicNoticeDelivery
 
     private function mirrorReads(): void
     {
-        $upd = ' ON DUPLICATE KEY UPDATE read_at = COALESCE(read_at, VALUES(read_at)), ack_at = COALESCE(ack_at, VALUES(ack_at))';
+        // Phải ghi rõ tên bảng đích: bảng nguồn (sm_hr_notice_recipients / sm_nt_state / sm_notification_reads) cũng có cột read_at,
+        // nếu viết trần MySQL báo lỗi 1052 "Column 'read_at' is ambiguous" và lượt đọc không bao giờ được chép về.
+        $upd = ' ON DUPLICATE KEY UPDATE sm_nt_reads.read_at = COALESCE(sm_nt_reads.read_at, VALUES(read_at)), sm_nt_reads.ack_at = COALESCE(sm_nt_reads.ack_at, VALUES(ack_at))';
         $cols = 'INSERT INTO sm_nt_reads (notice_id, user_type, user_key, user_name, class_name, read_at, ack_at) ';
 
         // Học sinh (đọc / xác nhận trên /student/notifications)

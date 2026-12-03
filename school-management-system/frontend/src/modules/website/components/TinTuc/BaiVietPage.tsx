@@ -13,21 +13,49 @@ export default function BaiVietPage({ item: n, related }: { item: NewsItem; rela
     const mins = Math.max(1, Math.round(words / 180));
     return (
         <div className={s.page}>
-            <section className={`${s.postHero} ${s['tone_' + n.tone] ?? s.tone_a}`}>
-                <div className={`${s.container} ${s.postHeroIn}`}>
-                    <nav className={s.crumb} aria-label="Đường dẫn">
-                        <Link href="/">Trang chủ</Link><span aria-hidden="true">›</span><Link href="/tin-tuc">Tin tức</Link><span aria-hidden="true">›</span><b aria-current="page">{n.category}</b>
-                    </nav>
-                    <p className={s.meta}><span className={s.tag}>{n.category}</span><span className={s.kindLite}>{n.kind === 'event' ? 'Sự kiện' : 'Tin tức'}</span></p>
-                    <h1>{n.title}</h1>
-                    <p className={s.postSum}>{n.summary}</p>
-                    <p className={s.postMeta}>
-                        <span><Icon name="calendar" size={16} /><time dateTime={n.date}>{fmtDate(n.date)}</time></span>
-                        <span><Icon name="eye" size={16} />{n.views.toLocaleString('vi-VN')} {TT_POST.views}</span>
-                        <span><Icon name="clock" size={16} />{mins} {TT_POST.read}</span>
-                    </p>
-                </div>
-            </section>
+            {n.cover ? (
+                <>
+                    <section className={s.postHead}>
+                        <div className={s.container}>
+                            <nav className={s.crumb} aria-label="Đường dẫn">
+                                <Link href="/">Trang chủ</Link><span aria-hidden="true">›</span><Link href="/tin-tuc">Tin tức</Link><span aria-hidden="true">›</span><b aria-current="page">{n.category}</b>
+                            </nav>
+                            <p className={s.meta}><span className={s.tag}>{n.category}</span><span className={s.kindLite}>{n.kind === 'event' ? 'Sự kiện' : 'Tin tức'}</span></p>
+                            <h1>{n.title}</h1>
+                            {n.summary && <p className={s.postLeadTop}>{n.summary}</p>}
+                            <p className={s.postMeta}>
+                                <span><Icon name="calendar" size={16} /><time dateTime={n.date}>{fmtDate(n.date)}</time></span>
+                                <span><Icon name="eye" size={16} />{n.views.toLocaleString('vi-VN')} {TT_POST.views}</span>
+                                <span><Icon name="clock" size={16} />{mins} {TT_POST.read}</span>
+                            </p>
+                        </div>
+                    </section>
+                    <div className={s.container}>
+                        <figure className={s.postFigure}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img className={s.postFigureBg} src={n.cover} alt="" aria-hidden="true" loading="eager" decoding="async" />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img className={s.postFigureImg} src={n.cover} alt={n.title} loading="eager" decoding="async" />
+                        </figure>
+                    </div>
+                </>
+            ) : (
+                <section className={`${s.postHero} ${s['tone_' + n.tone] ?? s.tone_a}`}>
+                    <div className={`${s.container} ${s.postHeroIn}`}>
+                        <nav className={s.crumb} aria-label="Đường dẫn">
+                            <Link href="/">Trang chủ</Link><span aria-hidden="true">›</span><Link href="/tin-tuc">Tin tức</Link><span aria-hidden="true">›</span><b aria-current="page">{n.category}</b>
+                        </nav>
+                        <p className={s.meta}><span className={s.tag}>{n.category}</span><span className={s.kindLite}>{n.kind === 'event' ? 'Sự kiện' : 'Tin tức'}</span></p>
+                        <h1>{n.title}</h1>
+                        <p className={s.postSum}>{n.summary}</p>
+                        <p className={s.postMeta}>
+                            <span><Icon name="calendar" size={16} /><time dateTime={n.date}>{fmtDate(n.date)}</time></span>
+                            <span><Icon name="eye" size={16} />{n.views.toLocaleString('vi-VN')} {TT_POST.views}</span>
+                            <span><Icon name="clock" size={16} />{mins} {TT_POST.read}</span>
+                        </p>
+                    </div>
+                </section>
+            )}
 
             <section className={s.section}>
                 <div className={`${s.container} ${s.postLayout}`}>

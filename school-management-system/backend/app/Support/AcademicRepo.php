@@ -293,12 +293,25 @@ class AcademicRepo
                         'homeroom_teacher' => 'homeroom_teacher',
                     ];
 
+                    $priority = [
+                        'super_admin' => 1,
+                        'principal' => 2,
+                        'vice_principal' => 3,
+                        'academic' => 4,
+                        'homeroom_teacher' => 5,
+                        'teacher' => 6,
+                    ];
+
                     $foundRole = null;
+                    $bestRank = 999;
                     foreach ($roles as $r) {
                         $norm = $map[strtolower($r)] ?? strtolower($r);
                         if (isset(self::ROLES[$norm]) || in_array($norm, ['teacher', 'homeroom_teacher'], true)) {
-                            $foundRole = $norm;
-                            break;
+                            $rank = $priority[$norm] ?? 99;
+                            if ($rank < $bestRank) {
+                                $bestRank = $rank;
+                                $foundRole = $norm;
+                            }
                         }
                     }
 

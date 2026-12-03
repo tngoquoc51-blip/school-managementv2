@@ -233,3 +233,40 @@ export function TemplatesPanel({ canWrite }: { canWrite: boolean }) {
         </div>
     );
 }
+
+/* ===================================================== đồng bộ từ hồ sơ học sinh thật của trường */
+export function SyncModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+    const toast = useToast();
+    const [pv, setPv] = useState<import('./types').SyncPreview | null>(null);
+    const [years, setYears] = useState<number[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [err, setErr] = useState('');
+    useEffect(() => {
+        get<import('./types').SyncPreview>('/sync/preview').then((r) => { setPv(r); if (r.latest) setYears([r.latest]); }).catch((e) => setErr(errMsg(e)));
+    }, []);
+    const total = (pv?.cohorts || []).filter((c) => years.includes(c.year)).reduce((a, c) => a + c.pending, 0);
+    const submit = async () => {
+        setBusy(true); setErr('');
+        try { const r = await send('post', '/sync', { years }); toast.success('Đồng bộ xong', r.message); onDone(); } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
+    };
+    return (
+        <Modal title="Đồng bộ từ hồ sơ học sinh của trường" size="lg" onClose={onClose} footer={<>
+            <button className="ad-btn" onClick={onClose}>Đóng</button>
+            <button className="ad-btn pri" disabled={busy || total === 0} onClick={submit}>{busy ? <Spinner /> : <Icon name="refresh" size={16} />} Đồng bộ {total ? total + ' học sinh' : ''}</button>
+        </>}>
+            <div className="ad-col" style={{ gap: 14 }}>
+                <div className="ad-alert info"><Icon name="school" /><div className="ad-grow">Mỗi học sinh <b>thật</b> trong hệ thống (tên, ngày sinh, giới tính, lớp, phụ huynh, số điện thoại, email) sẽ có một hồ sơ tuyển sinh trạng thái <b>Đã nhập học</b>, gắn với mã học sinh. Chạy lại không tạo trùng.</div></div>
+                {!pv && !err && <Spinner />}
+                {pv?.cohorts.map((c) => (
+                    <button key={c.year} type="button" disabled={c.pending === 0} className={`ad-pick ${years.includes(c.year) ? 'on' : ''}`} onClick={() => setYears((y) => (y.includes(c.year) ? y.filter((x) => x !== c.year) : [...y, c.year]))}>
+                        <span className="ad-chk" style={{ width: 'auto', border: 0, padding: 0, background: 'none' }}><span className="box" style={{ background: years.includes(c.year) ? 'var(--ok)' : '#fff' }}>{years.includes(c.year) && <Icon name="check" size={15} />}</span></span>
+                        <div className="ad-grow"><b>Khóa tuyển sinh {c.year}</b>{c.year === pv.latest && <span className="ad-tag g" style={{ marginLeft: 8 }}>Mới nhất</span>}
+                            <div className="ad-muted ad-small">{c.students} học sinh · đã có hồ sơ {c.synced}</div></div>
+                        <span className={`ad-tag ${c.pending ? 'w' : 'g'}`}>{c.pending ? `${c.pending} chưa đồng bộ` : 'Đã đồng bộ'}</span>
+                    </button>
+                ))}
+                {err && <div className="ad-alert bad"><Icon name="alert" /><div className="ad-grow">{err}</div></div>}
+            </div>
+        </Modal>
+    );
+}

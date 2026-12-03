@@ -76,7 +76,7 @@ function Hub() {
                     <div className="an-hero-t">
                         <span className="an-crumb"><Icon n="bell" s={14} />Cổng Giáo vụ · Hệ thống</span>
                         <h1>Trung tâm thông báo</h1>
-                        <p>Gửi thông báo chính thức tới giáo viên, 18 GVCN, học sinh và phụ huynh; theo dõi từng lớp đã đọc chưa, nhắc lại người chưa đọc – dữ liệu thật từ hệ thống nhà trường.</p>
+                        <p>Gửi thông báo chính thức tới giáo viên và học sinh từng lớp; theo dõi từng lớp, từng GVCN đã đọc chưa, nhắc lại người chưa đọc – dữ liệu thật từ hệ thống nhà trường.</p>
                     </div>
                     <div className="an-hero-r">
                         <span className="an-live"><i />Dữ liệu trực tiếp</span>

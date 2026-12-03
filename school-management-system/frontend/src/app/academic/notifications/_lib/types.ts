@@ -1,4 +1,3 @@
-
 export type State = 'ok' | 'warn' | 'bad' | 'none';
 export interface LV { label: string; value: number }
 

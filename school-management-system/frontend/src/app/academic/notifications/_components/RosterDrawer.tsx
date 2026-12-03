@@ -49,7 +49,7 @@ function Body({ classId, noticeId, onClose }: { classId: number; noticeId?: numb
                 </Card>
             </div>
             <footer className="an-dr-foot">
-                <button className="an-btn" onClick={() => { onClose(); compose({ to_students: true, to_parents: true, class_ids: [classId] }); }}><Icon n="send" s={15} />Gửi thông báo cho lớp {c.name}</button>
+                <button className="an-btn" onClick={() => { onClose(); compose({ to_students: true, class_ids: [classId] }); }}><Icon n="send" s={15} />Gửi thông báo cho lớp {c.name}</button>
                 <button className="an-btn ghost" onClick={() => { onClose(); quick({ audience: 'homeroom', title: `Nhắn GVCN lớp ${c.name}`, body: `Gửi thầy/cô ${c.homeroom || ''} (GVCN lớp ${c.name}): ` }); }}><Icon n="bell" s={15} />Nhắn GVCN</button>
             </footer>
         </div>

@@ -178,3 +178,4 @@
 /* mẫu */
 .an-tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.an-tpl{border:1px solid var(--ln);border-top:4px solid #0284c7;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff}.an-tpl header{display:flex;gap:6px;align-items:center}.an-tpl header small{margin-left:auto}.an-tpl h4{margin:2px 0 0;font-size:15px}.an-tpl p{margin:0;color:var(--mu);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;flex:1}.an-tpl p b{color:#334155}.an-tpl footer{display:flex;gap:6px}
 .an-dotname{display:inline-flex;gap:8px;align-items:center}.an-dotname i{width:10px;height:10px;border-radius:3px}.an-person{display:flex;align-items:center;gap:10px}
+.an-aud.off,.an-aud:disabled{opacity:.5;cursor:not-allowed;background:#f8fafc}.an-aud.off:hover{border-color:var(--ln)}

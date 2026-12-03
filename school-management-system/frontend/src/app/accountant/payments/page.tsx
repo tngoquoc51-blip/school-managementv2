@@ -5,6 +5,7 @@ import Link from 'next/link';
 import React, { useState } from 'react';
 import { BarsIO, Card, CatDot, Donut, ErrorBox, Ico, Loading, Pill, StatusPill, VoucherDrawer, Voucher, ACTION, dt, num, short, useLoad, usePv, vc, vnd, Meter } from './_pv';
 import { useRouter } from 'next/navigation';
+import PvTheme from './pvTheme';
 
 type Ov = {
     kpi: { draft: number; pending: number; pending_sum: number; approved: number; approved_sum: number; overdue: number; paid_month: number; paid_month_n: number; paid_year: number; paid_year_n: number; thu_month: number; budget_total: number; budget_used: number; budget_pct: number | null };
@@ -24,6 +25,7 @@ export default function PaymentsHome() {
     const go = (s: Sg) => { if (s.action === 'create_refund') router.push(`${B}/tao-moi?ref_id=${s.ref_id}`); else if (s.action === 'budget') router.push(`${B}/ngan-sach`); else if (s.voucher_id) setOpen(s.voucher_id); };
     return (
         <div className="ta-page">
+            <PvTheme />
             <div className="pv-kpis">
                 <div className="pv-kpi hero"><div className="top"><small>Đã chi tháng này</small><span className="ic"><Ico n="coin" size={17} /></span></div><b>{vnd(k.paid_month)}</b><em>{num(k.paid_month_n)} phiếu · thu tháng {short(k.thu_month)}</em></div>
                 <Link href={`${B}/can-duyet`} className="pv-kpi t-amber"><div className="top"><small>Chờ duyệt</small><span className="ic"><Ico n="clock" size={17} /></span></div><b>{num(k.pending)}</b><em>{vnd(k.pending_sum)}</em></Link>

@@ -12,7 +12,7 @@ export default function OverviewTab({ d }: { d: { by_grade: any[]; summary: Summ
     return (
         <div style={{ display: 'grid', gap: 18 }}>
             <div className="rp-grid rp-g2">
-                <section className="rp-card"><h3>Phân bố học lực toàn bộ lựa chọn</h3><p>{n} học sinh có điểm.</p><Stack items={s.ranks} colors={RANK_COLOR} total={n} /><Legend colors={RANK_COLOR} />
+                <section className="rp-card"><h3>Phân bố học lực</h3><p>{n} học sinh có điểm.</p><Stack items={s.ranks} colors={RANK_COLOR} total={n} /><Legend colors={RANK_COLOR} />
                     {RANKS.map((k) => <div className="rp-row" key={k}><span>{k}</span><div className="rp-bar"><i style={{ width: `${n ? (s.ranks[k] / n) * 100 : 0}%`, background: RANK_COLOR[k] }} /></div><b>{s.ranks[k]}</b></div>)}</section>
                 <section className="rp-card"><h3>Phân bố hạnh kiểm</h3><p>{nc} học sinh có xếp loại.</p><Stack items={s.conduct} colors={CON_COLOR} total={nc} /><Legend colors={CON_COLOR} />
                     {CONDUCT.map((k) => <div className="rp-row" key={k}><span>{k}</span><div className="rp-bar"><i style={{ width: `${nc ? (s.conduct[k] / nc) * 100 : 0}%`, background: CON_COLOR[k] }} /></div><b>{s.conduct[k]}</b></div>)}</section>
@@ -34,7 +34,7 @@ export default function OverviewTab({ d }: { d: { by_grade: any[]; summary: Summ
             <section className="rp-card"><h3>So sánh điểm trung bình giữa hai học kỳ</h3><p>Cột xanh nhạt: HK1 · cột xanh đậm: HK2.</p>
                 <div className="rp-bars2" style={{ height: 150 }}>{d.by_grade.map((g) => (
                     <div key={g.grade} title={`Khối ${g.grade}: HK1 ${fmt(g.hk1)} · HK2 ${fmt(g.hk2)}`}><span style={{ fontSize: 12 }}>{fmt(g.hk1)} → {fmt(g.hk2)}</span>
-                        <div style={{ display: 'flex', gap: 4, alignItems: 'flex-end', height: 100, width: '100%', justifyContent: 'center' }}><i style={{ display: 'block', width: 26, borderRadius: '6px 6px 0 0', background: '#7dd3fc', height: `${((g.hk1 ?? 0) / maxA) * 100}%` }} /><i style={{ display: 'block', width: 26, borderRadius: '6px 6px 0 0', background: '#0369a1', height: `${((g.hk2 ?? 0) / maxA) * 100}%` }} /></div><small>Khối {g.grade}</small></div>))}</div></section>
+                        <div className="rp-pair"><i style={{ background: '#7dd3fc', height: `${((g.hk1 ?? 0) / maxA) * 100}%` }} /><i style={{ background: '#0369a1', height: `${((g.hk2 ?? 0) / maxA) * 100}%` }} /></div><small>Khối {g.grade}</small></div>))}</div></section>
         </div>
     );
 }

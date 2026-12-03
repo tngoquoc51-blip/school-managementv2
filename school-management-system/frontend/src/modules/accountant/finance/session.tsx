@@ -81,10 +81,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
     if (state === 'loading') {
         return (
-            <div className="fx-login">
-                <div style={{ color: '#fff' }}>
-                    <Spinner /> &nbsp;Đang tải hệ thống…
-                </div>
+            <div className="fx-boot">
+                <Spinner /> &nbsp;Đang tải hệ thống…
             </div>
         );
     }

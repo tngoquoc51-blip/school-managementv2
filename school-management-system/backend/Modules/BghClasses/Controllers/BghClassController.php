@@ -68,6 +68,11 @@ class BghClassController extends Controller
         return $this->run(fn () => $this->metrics->meta() + ['me' => $this->actor($r)]);
     }
 
+    public function pulse(Request $r)
+    {
+        return $this->run(fn () => $this->metrics->pulse($r->integer('year_id') ?: null));
+    }
+
     public function overview(Request $r)
     {
         return $this->run(fn () => $this->metrics->overview($this->ctx($r)));

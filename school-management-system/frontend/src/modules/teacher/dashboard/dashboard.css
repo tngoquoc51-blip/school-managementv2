@@ -144,3 +144,10 @@
 .td-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
 .td-toast { padding: 12px 16px; border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); animation: td-slide .25s; cursor: pointer; background: #059669; } .td-toast.err { background: #e11d48; }
 @media (prefers-reduced-motion: reduce) { .td *, .td-drawer, .td-drawer-bg, .td-toast { animation: none !important; transition: none !important; } }
+
+/* modal nhập lý do */
+.td-modal{align-self:center;margin:0 auto;width:min(440px,92vw);background:#fff;border-radius:16px;padding:22px;box-shadow:0 24px 60px rgba(8,47,73,.35);color:#0f172a;animation:td-slide .2s}
+.td-modal h3{margin:0 0 6px;font-size:17px;color:#082f49}.td-modal p{margin:0 0 10px;color:#475569}
+.td-modal textarea{width:100%;border:1px solid #dbe7f1;border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}.td-modal textarea:focus{outline:2px solid #bae6fd;border-color:#0ea5e9}
+.td-modal-a{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.td-drawer-bg:has(.td-modal){justify-content:center}

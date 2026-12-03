@@ -47,8 +47,10 @@ export default function TeacherDashboardScreen() {
         return () => { clearInterval(iv); document.removeEventListener('visibilitychange', vis); };
     }, [load]);
 
-    const review = async (id: number, decision: 'approve' | 'reject') => {
-        try { await dashboardService.reviewLeave(id, decision); notify('ok', decision === 'approve' ? 'Đã duyệt đơn xin nghỉ.' : 'Đã từ chối đơn xin nghỉ.'); load(true); }
+    const [rej, setRej] = useState<{ id: number; name: string } | null>(null);
+    const [reason, setReason] = useState('');
+    const review = async (id: number, decision: 'approve' | 'reject', note?: string) => {
+        try { await dashboardService.reviewLeave(id, decision, note); notify('ok', decision === 'approve' ? 'Đã duyệt đơn xin nghỉ.' : 'Đã từ chối đơn xin nghỉ.'); setRej(null); setReason(''); load(true); }
         catch (e) { notify('err', errMsg(e)); }
     };
     const readNotice = async (n: any) => {
@@ -209,7 +211,7 @@ export default function TeacherDashboardScreen() {
                                     <li key={l.id}>
                                         <div><b>{l.full_name}</b><small>{fmtDate(l.from_date)}{l.to_date !== l.from_date ? ` → ${fmtDate(l.to_date)}` : ''} · {l.reason}</small></div>
                                         <button type="button" className="td-btn sm" onClick={() => review(l.id, 'approve')}>Duyệt</button>
-                                        <button type="button" className="td-btn sm danger" onClick={() => review(l.id, 'reject')}>Từ chối</button>
+                                        <button type="button" className="td-btn sm danger" onClick={() => { setRej({ id: l.id, name: l.full_name }); setReason(''); }}>Từ chối</button>
                                     </li>
                                 ))}
                             </ul>
@@ -265,6 +267,19 @@ export default function TeacherDashboardScreen() {
                 </Card>
             </div>
 
+            {rej && (
+                <div className="td-drawer-bg" onClick={() => setRej(null)}>
+                    <div className="td-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+                        <h3>Từ chối đơn xin nghỉ</h3>
+                        <p>Nhập lý do gửi tới học sinh <b>{rej.name}</b>:</p>
+                        <textarea autoFocus rows={3} maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="VD: Em cần nộp giấy xác nhận của phụ huynh…" />
+                        <div className="td-modal-a">
+                            <button type="button" className="td-btn ghost" onClick={() => setRej(null)}>Hủy</button>
+                            <button type="button" className="td-btn danger" disabled={!reason.trim()} onClick={() => review(rej.id, 'reject', reason.trim())}>Xác nhận từ chối</button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {openClass != null && <ClassDrawer classId={openClass} onClose={() => setOpenClass(null)} />}
             <Toasts items={toasts} onClose={closeToast} />
         </div>

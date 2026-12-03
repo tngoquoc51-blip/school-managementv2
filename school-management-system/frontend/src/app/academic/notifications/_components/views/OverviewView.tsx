@@ -20,8 +20,8 @@ export function OverviewView({ unread }: { unread: number }) {
     return (
         <div className="an-stack-y">
             <div className="an-quick">
-                <button onClick={() => compose()}><span style={{ background: '#0284c7' }}><Icon n="edit" s={20} /></span><b>Soạn thông báo</b><small>Gửi chính thức tới GV, HS, phụ huynh</small></button>
-                <button onClick={() => quick()}><span style={{ background: '#7c3aed' }}><Icon n="send" s={20} /></span><b>Tin nhanh</b><small>Nhắn 18 GVCN / giáo viên / học sinh</small></button>
+                <button onClick={() => compose()}><span style={{ background: '#0284c7' }}><Icon n="edit" s={20} /></span><b>Soạn thông báo</b><small>Gửi chính thức tới giáo viên, học sinh</small></button>
+                <button onClick={() => quick()}><span style={{ background: '#7c3aed' }}><Icon n="send" s={20} /></span><b>Tin nhanh</b><small>Nhắn 18 GVCN / giáo viên / cán bộ</small></button>
                 <button onClick={() => goTab('inbox')}><span style={{ background: '#059669' }}><Icon n="bell" s={20} /></span><b>Hộp thư đến</b><small>{unread ? `${unread} chưa đọc` : 'Đã đọc hết'}</small></button>
                 <button onClick={() => goTab('homeroom')}><span style={{ background: '#d97706' }}><Icon n="users" s={20} /></span><b>GVCN &amp; Lớp</b><small>Theo dõi từng lớp, từng GVCN</small></button>
             </div>
