@@ -1,28 +1,31 @@
-import { adm } from './http';
-import type { Detail, ListFilters, Log, Meta, Stats, Student, WeekData } from './types';
+import { adm } from '@/app/teacher/lesson-log/_lib/http';
+import type {
+    AuditRow, Context, Exam, Lesson, Note, Stats, TeacherRow, TtRequest, WeekData,
+} from './types';
 
-const P = 'lesson-log';
+/**
+ * Dùng lại bộ gọi API `adm` của trang Sổ đầu bài (địa chỉ API, tiền tố /gv/teacher,
+ * dò token, thông báo lỗi tiếng Việt đều lấy từ đó) nên không cần cấu hình lại.
+ * Địa chỉ cuối cùng: {API}/gv/teacher/homeroom-schedule/...
+ */
+const P = 'homeroom-schedule';
 type Q = Record<string, string | number | boolean | null | undefined>;
 type Body = Record<string, unknown>;
 
-export const ll = {
-    meta: () => adm<Meta>(`${P}/meta`).then((r) => r.data),
-    students: (class_id: number) => adm<Student[]>(`${P}/students`, { query: { class_id } }).then((r) => r.data),
-    week: (class_id: number, date: string) => adm<WeekData>(`${P}/week`, { query: { class_id, date } }).then((r) => r.data),
-    stats: (q: Q) => adm<Stats>(`${P}/stats`, { query: q }).then((r) => r.data),
-    list: async (f: Partial<ListFilters> & { mine?: boolean; all?: boolean; per_page?: number }) => {
-        const r = await adm<Log[]>(P, { query: f as Q });
-        return { rows: r.data ?? [], meta: r.meta as { current_page: number; last_page: number; total: number } };
-    },
-    show: (id: number) => adm<Detail>(`${P}/${id}`).then((r) => r.data),
-    create: (b: Body) => adm<{ id: number }>(P, { method: 'POST', body: b }).then((r) => r.data.id),
-    update: (id: number, b: Body) => adm(`${P}/${id}`, { method: 'PUT', body: b }),
-    remove: (id: number) => adm(`${P}/${id}`, { method: 'DELETE' }),
-    sign: (id: number) => adm(`${P}/${id}/sign`, { method: 'POST' }),
-    unsign: (id: number) => adm(`${P}/${id}/unsign`, { method: 'POST' }),
-    reopen: (id: number, reason: string) => adm(`${P}/${id}/reopen`, { method: 'POST', body: { reason } }),
-    comment: (id: number, body: string) => adm(`${P}/${id}/comment`, { method: 'POST', body: { body } }),
-    homeroomNote: (id: number, note: string) => adm(`${P}/${id}/homeroom-note`, { method: 'PUT', body: { note } }),
-    confirmWeek: (class_id: number, date: string, note?: string, force?: boolean) => adm<{ confirmed: number; drafts: number }>(`${P}/week/confirm`, { method: 'POST', body: { class_id, date, note, force } }).then((r) => r.data),
-    reopenWeek: (class_id: number, date: string) => adm(`${P}/week/reopen`, { method: 'POST', body: { class_id, date } }),
+export const scheduleApi = {
+    context: () => adm<Context>(`${P}/context`).then((r) => r.data),
+    week: (classId: number, date?: string) => adm<WeekData>(`${P}/week`, { query: { class_id: classId, date } }).then((r) => r.data),
+    lesson: (classId: number, date: string, period: number) => adm<Lesson>(`${P}/lesson`, { query: { class_id: classId, date, period } }).then((r) => r.data),
+    teachers: (classId: number) => adm<TeacherRow[]>(`${P}/teachers`, { query: { class_id: classId } }).then((r) => r.data),
+    stats: (classId: number) => adm<Stats>(`${P}/stats`, { query: { class_id: classId } }).then((r) => r.data),
+    exams: (classId: number) => adm<Exam[]>(`${P}/exams`, { query: { class_id: classId } }).then((r) => r.data),
+    audit: (classId: number) => adm<AuditRow[]>(`${P}/audit`, { query: { class_id: classId } }).then((r) => r.data),
+    requests: (classId: number, status?: string) => adm<TtRequest[]>(`${P}/requests`, { query: { class_id: classId, status } as Q }).then((r) => r.data),
+    createRequest: (body: Body) => adm<{ id: number }>(`${P}/requests`, { method: 'POST', body }).then((r) => r.data),
+    cancelRequest: (id: number) => adm(`${P}/requests/${id}/cancel`, { method: 'POST' }).then(() => null),
+    notes: (classId: number) => adm<Note[]>(`${P}/notes`, { query: { class_id: classId } }).then((r) => r.data),
+    createNote: (body: Body) => adm<{ id: number }>(`${P}/notes`, { method: 'POST', body }).then((r) => r.data),
+    updateNote: (id: number, body: Body) => adm(`${P}/notes/${id}`, { method: 'PUT', body }).then(() => null),
+    deleteNote: (id: number) => adm(`${P}/notes/${id}`, { method: 'DELETE' }).then(() => null),
+    notify: (body: Body) => adm<{ id: number; recipients: number }>(`${P}/notify`, { method: 'POST', body }).then((r) => r.data),
 };

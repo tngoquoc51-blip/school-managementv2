@@ -69,3 +69,44 @@
     .ex-embed .emu-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .ex-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* ===== Đồng bộ tông xanh dương hệ thống cho trang Kiểm tra (thay xanh ngọc) ===== */
+.ex-embed, .ex-embed * {
+    --brand: #1769e0; --brand-2: #0fb5d6; --brand-soft: #e6f0ff; --brand-ink: #ffffff;
+    --ink-2: #3d5069; --ink-3: #64778f;
+}
+.ex-embed .emu-hero {
+    color: #fff;
+    background: radial-gradient(900px 260px at 100% -40%, rgba(15, 181, 214, .5), transparent 60%), linear-gradient(120deg, #0b2f63 0%, #1458c4 55%, #1a7fd9 100%);
+    box-shadow: 0 14px 34px rgba(20, 88, 196, .28);
+}
+.ex-embed .emu-hero p { color: #e0f2fe; opacity: 1; font-size: 13.5px; }
+.ex-embed .emu-hero h2 { color: #fff; }
+.ex-embed .emu-hero .emu-badge { background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .4); color: #fff; font-size: 12.5px; }
+.ex-embed .emu-hero .emu-btn:not(.gold):not(.primary) { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .45); }
+.ex-embed .emu-btn.primary { background: linear-gradient(135deg, #1769e0, #2a86f0); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(23, 105, 224, .3); }
+.ex-embed .emu-btn.primary:hover:not(:disabled) { filter: brightness(1.06); color: #fff; }
+.ex-embed .emu-bar > i { background-image: none; }
+.ex-tab.on { color: #1769e0; }
+.ex-tile:hover { border-color: #1769e0; }
+/* Chữ to và rõ hơn */
+.ex-head .emu-sub { font-size: 13px; }
+.ex-tab { font-size: 13.5px; }
+.ex-tile b { font-size: 15px; } .ex-tile span { font-size: 13px; }
+.ex-embed .emu-sub, .ex-embed .emu-muted { font-size: 13px; }
+.ex-embed .emu-card { border-radius: 18px; }
+
+/* ===== Phối màu thống nhất: mọi biểu tượng, nút nhấn dùng bảng xanh dương của hệ thống ===== */
+.ex-head-ic { background: linear-gradient(135deg, #2a86f0, #1458c4); color: #fff; box-shadow: 0 6px 16px rgba(23, 105, 224, .32); }
+.ex-embed .ex-tile .ic,
+.ex-embed .emu-kpi-ic { background: #e6f0ff !important; color: #1769e0 !important; }
+.ex-embed .ex-tile:hover .ic { background: #1769e0 !important; color: #fff !important; }
+.ex-embed .emu-hero .emu-btn.gold { background: #fff; color: #0b4a9a; border-color: #fff; font-weight: 700; box-shadow: 0 8px 18px rgba(2, 20, 60, .28); }
+.ex-embed .emu-hero .emu-btn.gold:hover:not(:disabled) { background: #e6f0ff; color: #0b4a9a; }
+.ex-embed .emu-hero .emu-btn:not(.gold):not(.primary) { background: rgba(255, 255, 255, .18); }
+.ex-embed .emu-kpi b { color: #0b2545; }
+.ex-embed .emu-card-h h3 { color: #0b2545; }
+.ex-embed .emu-bar { background: #e3edf8; }
+.ex-embed .emu-btn.ghost { color: #1769e0; }
+.ex-tabs { background: #f3f7fc; }
+.ex-tab.on { background: linear-gradient(135deg, #1769e0, #2a86f0); color: #fff; box-shadow: 0 6px 14px rgba(23, 105, 224, .3); }
+.ex-tab:hover:not(.on) { color: #1769e0; }

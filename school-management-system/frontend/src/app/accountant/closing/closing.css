@@ -84,3 +84,23 @@
 .mx-c.overdue{background:#fff1f2;border-color:#fda4af;color:#be123c}
 .cs-hint{margin:10px 0 0;font-size:12.5px;color:var(--mut)}
 @media (max-width:1000px){.cs-top{grid-template-columns:1fr}}
+/* ===== Thẻ "Bước tiếp theo": đồng bộ tông xanh dương của hệ thống ===== */
+.cs-next{background:linear-gradient(135deg,#0b3a6b 0%,#0369a1 60%,#0ea5e9 130%);box-shadow:0 14px 30px -18px rgba(3,105,161,.8)}
+.cs-next.go{background:linear-gradient(135deg,#0369a1 0%,#0284c7 55%,#38bdf8 135%);box-shadow:0 14px 30px -16px rgba(2,132,199,.85)}
+.cs-next.done{background:linear-gradient(135deg,#1e3a5f 0%,#475f7e 100%)}
+.cs-next .eyebrow{opacity:.9;color:#e0f2fe}
+.cs-next h2,.cs-next p,.cs-next small{color:#fff}
+.cs-next small{opacity:.88}
+.cs-next .cs-prog{background:rgba(255,255,255,.28)}
+.cs-next .cs-prog span{background:#fff}
+/* Nút trắng trong thẻ: chữ xanh đậm, luôn hiển thị (trước đó bị ghi đè thành chữ trắng) */
+.cs-next a.pd-btn,.cs-next .pd-btn{background:#fff!important;color:#075985!important;border:1.5px solid #fff!important;font-weight:700;border-radius:12px;box-shadow:0 6px 16px -8px rgba(2,6,23,.45);text-decoration:none!important}
+.cs-next a.pd-btn:hover,.cs-next .pd-btn:hover{background:#e0f2fe!important;color:#0c4a6e!important;filter:none}
+.cs-next .steps i{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55);color:#fff}
+.cs-next .steps i.on{background:#fff;color:#075985;border-color:#fff}
+.cs-next .steps em{color:#fff;opacity:.9}
+/* Chú giải bản đồ: "Sẵn sàng" dùng xanh dương nhạt thay vì xanh lá */
+.cs-legend .r{background:#0369a1}
+.mx-c.ready{background:#e0f2fe;border-color:#7dd3fc;color:#075985}
+.mx-c.ongoing{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.cs-legend .o{background:#60a5fa}

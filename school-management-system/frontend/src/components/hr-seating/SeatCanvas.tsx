@@ -18,7 +18,7 @@ export const decodeDrag = (e: DragEvent): DragSource | null => {
 
 export function colorOf(s: Student, mode: ColorMode): string | null {
     if (mode === 'group') return s.group?.color || null;
-    if (mode === 'gender') return s.gender === 'Nam' ? '#1d6fe0' : '#0891b2';
+    if (mode === 'gender') return s.gender === 'Nam' ? '#1769e0' : '#5aa9f5';
     if (mode === 'level') return s.level ? LEVEL_COLOR[s.level] : null;
     return null;
 }

@@ -53,11 +53,11 @@ export default function SeatingOverviewPage() {
 
             <div className="hs-grid hs-g4">
                 <Kpi icon="grad" tone="primary" label="Sĩ số lớp" value={s.total} sub={<span className="hs-muted">{s.male} nam · {s.female} nữ</span>} />
-                <Kpi icon="star" tone="info" label="Điểm trung bình lớp" value={fixed(s.avg_score, 2)} sub={<span className="hs-muted">Tuổi TB {fixed(s.avg_age)}</span>} />
-                <Kpi icon="layers" tone={s.unseated ? 'warn' : 'ok'} label="Đã xếp chỗ" value={`${s.seated}/${s.total}`} sub={<span className="hs-muted">{s.unseated ? `${s.unseated} em chưa có chỗ` : 'Đủ cả lớp'}</span>} />
-                <Kpi icon="alert" tone={bad ? 'bad' : 'ok'} label="Cảnh báo cần xử lý" value={bad} sub={<span className="hs-muted">{bad ? 'Xem bên dưới' : 'Không có'}</span>} />
-                <Kpi icon="eye" tone="info" label="Lưu ý chỗ ngồi" value={s.flagged} sub={<span className="hs-muted">Cận thị, cao, ràng buộc…</span>} />
-                <Kpi icon="clipboard" tone={s.attendance_linked ? (s.absent_today ? 'warn' : 'ok') : 'primary'} label="Vắng hôm nay" value={s.attendance_linked ? num(s.absent_today) : '–'} sub={<span className="hs-muted">{s.attendance_linked ? 'Từ điểm danh' : 'Chưa kết nối điểm danh'}</span>} />
+                <Kpi icon="star" tone="primary" label="Điểm trung bình lớp" value={fixed(s.avg_score, 2)} sub={<span className="hs-muted">Tuổi TB {fixed(s.avg_age)}</span>} />
+                <Kpi icon="layers" tone={s.unseated ? 'warn' : 'primary'} label="Đã xếp chỗ" value={`${s.seated}/${s.total}`} sub={<span className="hs-muted">{s.unseated ? `${s.unseated} em chưa có chỗ` : 'Đủ cả lớp'}</span>} />
+                <Kpi icon="alert" tone={bad ? 'bad' : 'primary'} label="Cảnh báo cần xử lý" value={bad} sub={<span className="hs-muted">{bad ? 'Xem bên dưới' : 'Không có'}</span>} />
+                <Kpi icon="eye" tone="primary" label="Lưu ý chỗ ngồi" value={s.flagged} sub={<span className="hs-muted">Cận thị, cao, ràng buộc…</span>} />
+                <Kpi icon="clipboard" tone={s.attendance_linked ? (s.absent_today ? 'warn' : 'primary') : 'primary'} label="Vắng hôm nay" value={s.attendance_linked ? num(s.absent_today) : '–'} sub={<span className="hs-muted">{s.attendance_linked ? 'Từ điểm danh' : 'Chưa kết nối điểm danh'}</span>} />
                 <Kpi icon="users" tone="primary" label="Số tổ học tập" value={groupEntries.filter(([k]) => k !== 'Chưa vào tổ').length} />
                 <Kpi icon="clock" tone="primary" label="Số phiên bản sơ đồ" value={o.layout_count} />
             </div>
@@ -89,10 +89,10 @@ export default function SeatingOverviewPage() {
             <div className="hs-grid hs-g3">
                 <Card title="Giới tính">
                     <div className="hs-row hs-wrap" style={{ gap: 24 }}>
-                        <Donut data={[{ label: 'Nam', value: s.male, color: '#1d6fe0' }, { label: 'Nữ', value: s.female, color: '#0891b2' }]} size={130} center={s.total} sub="học sinh" />
+                        <Donut data={[{ label: 'Nam', value: s.male, color: '#1769e0' }, { label: 'Nữ', value: s.female, color: '#5aa9f5' }]} size={130} center={s.total} sub="học sinh" />
                         <div style={{ flex: 1, minWidth: 120 }}>
-                            <HBar label="Nam" value={s.male} max={s.total || 1} color="#1d6fe0" text={`${s.male}`} />
-                            <HBar label="Nữ" value={s.female} max={s.total || 1} color="#0891b2" text={`${s.female}`} />
+                            <HBar label="Nam" value={s.male} max={s.total || 1} color="#1769e0" text={`${s.male}`} />
+                            <HBar label="Nữ" value={s.female} max={s.total || 1} color="#5aa9f5" text={`${s.female}`} />
                         </div>
                     </div>
                 </Card>

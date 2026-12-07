@@ -1,8 +1,8 @@
 /* Nhận xét & hạnh kiểm — bổ sung cho settings.css + reports.css */
 .hc-hero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-radius:var(--st-r);color:#fff;margin-bottom:18px;
-    background:linear-gradient(135deg,#0b63ce,#0a4aa3 60%,#06b6d4);box-shadow:var(--st-shadow)}
+    background:radial-gradient(900px 260px at 100% -40%,rgba(15,181,214,.5),transparent 60%),linear-gradient(120deg,#0b2f63 0%,#1458c4 55%,#1a7fd9 100%);box-shadow:0 14px 34px rgba(20,88,196,.28)}
 .hc-hero .grow{flex:1;min-width:220px}
-.hc-hero h2{margin:0;font-size:19px}.hc-hero p{margin:3px 0 0;opacity:.88;font-size:13px}
+.hc-hero h2{margin:0;font-size:19px}.hc-hero p{margin:3px 0 0;color:#e0f2fe;font-size:13.5px}
 .hc-hero select{border-radius:12px;border:0;padding:8px 12px;min-width:150px;color:#0f2742}
 .hc-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:8px;max-width:360px}
 .hc-prog i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
@@ -11,11 +11,11 @@
 .hc-seg{display:flex;gap:6px;flex-wrap:wrap}
 .hc-seg button{border:1.5px solid var(--st-line);background:var(--st-card);color:var(--st-ink);padding:7px 14px;border-radius:99px;font-weight:600;cursor:pointer;font-size:13px}
 .hc-seg button.on[data-lv="Tốt"]{background:#16a34a;border-color:#16a34a;color:#fff}
-.hc-seg button.on[data-lv="Khá"]{background:#0b63ce;border-color:#0b63ce;color:#fff}
+.hc-seg button.on[data-lv="Khá"]{background:#1769e0;border-color:#1769e0;color:#fff}
 .hc-seg button.on[data-lv="Đạt"]{background:#f59e0b;border-color:#f59e0b;color:#fff}
 .hc-seg button.on[data-lv="Chưa đạt"]{background:#e11d48;border-color:#e11d48;color:#fff}
 .hc-sel{border-radius:10px;border:1.5px solid var(--st-line);padding:5px 8px;font-weight:600;background:var(--st-card);color:var(--st-ink);min-width:104px;cursor:pointer}
-.hc-sel[data-lv="Tốt"]{border-color:#16a34a;color:#16a34a}.hc-sel[data-lv="Khá"]{border-color:#0b63ce;color:#0b63ce}
+.hc-sel[data-lv="Tốt"]{border-color:#16a34a;color:#16a34a}.hc-sel[data-lv="Khá"]{border-color:#1769e0;color:#1769e0}
 .hc-sel[data-lv="Đạt"]{border-color:#f59e0b;color:#b45309}.hc-sel[data-lv="Chưa đạt"]{border-color:#e11d48;color:#e11d48}
 .hc-sel:disabled{opacity:.6;cursor:not-allowed}
 .hc-cmt{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--st-muted);font-size:12.5px}
@@ -33,5 +33,18 @@
 .hc-wide .st-modal{max-width:1040px;width:96vw}
 .hc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .hc-note{padding:12px 14px;border-radius:14px;border:1px solid var(--st-line);background:var(--st-card);display:grid;gap:4px}
-.hc-note.bad{border-left:4px solid var(--st-bad)}.hc-note.warn{border-left:4px solid var(--st-warn)}.hc-note.ok{border-left:4px solid var(--st-ok)}.hc-note.info{border-left:4px solid var(--st-accent)}
+.hc-note.bad{border-left:4px solid var(--st-bad)}.hc-note.warn{border-left:4px solid var(--st-warn)}.hc-note.ok{border-left:4px solid var(--st-ok)}.hc-note.info{border-left:4px solid #1769e0}
 @media print{.rp-noprint,.st-tabs{display:none!important}}
+
+/* ===== Đồng bộ bảng màu xanh dương của hệ thống (chế độ sáng) ===== */
+.st-root:not([data-theme="dark"]){--st-primary:#1769e0;--st-accent:#1769e0;--st-ink:#0b2545;--st-muted:#5b6f88;--st-line:#dde7f1;--st-soft:#f3f7fc}
+.st-root .st-tab.on{background:linear-gradient(135deg,#1769e0,#2a86f0);color:#fff;box-shadow:0 6px 14px rgba(23,105,224,.3);border-color:transparent}
+.st-root .st-tab.on .ic{color:#fff}
+.st-root .st-tab:hover:not(.on){color:#1769e0}
+.st-root .st-btn{border-radius:12px;font-weight:700}
+.st-root .st-btn:hover:not(:disabled){border-color:#1769e0;color:#1769e0}
+.hc-hero .st-btn{background:rgba(255,255,255,.95);color:#0b4a9a;border-color:transparent}
+.hc-hero .st-btn:hover:not(:disabled){background:#fff;color:#1458c4}
+.st-root h1,.st-root .st-head h1{color:#0b2545}
+.st-root .st-crumb,.st-root .st-head p{color:#5b6f88;font-size:13px}
+.st-root .st-card,.st-root .st-panel{border-radius:18px}

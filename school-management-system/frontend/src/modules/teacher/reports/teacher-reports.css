@@ -1,9 +1,9 @@
 /* Báo cáo chuyên môn — bổ sung cho settings.css + reports.css (.st-root) */
 .tr-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-radius:var(--st-r);color:#fff;
-    background:linear-gradient(135deg,#0b63ce,#0a4aa3 60%,#06b6d4);box-shadow:var(--st-shadow);margin-bottom:18px}
+    background:radial-gradient(900px 260px at 100% -40%,rgba(15,181,214,.5),transparent 60%),linear-gradient(120deg,#0b2f63 0%,#1458c4 55%,#1a7fd9 100%);box-shadow:0 14px 34px rgba(20,88,196,.28);margin-bottom:18px}
 .tr-hero .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5)}
-.tr-hero h2{margin:0;font-size:18px}
-.tr-hero p{margin:2px 0 0;opacity:.85;font-size:13px}
+.tr-hero h2{margin:0;font-size:19px}
+.tr-hero p{margin:2px 0 0;color:#e0f2fe;font-size:13.5px}
 .tr-hero .grow{flex:1;min-width:200px}
 .tr-hero select{border-radius:12px;border:0;padding:8px 12px;min-width:220px;color:#0f2742}
 .tr-ta{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--st-line);border-radius:14px;background:var(--st-card);color:var(--st-ink);font:inherit;resize:vertical;outline:none}
@@ -26,3 +26,18 @@
 .tr-sc.low{color:var(--st-bad);font-weight:700}
 .tr-sc.hi{color:var(--st-ok);font-weight:700}
 .tr-modal-wide .st-modal{max-width:980px;width:96vw}
+
+/* ===== Đồng bộ bảng màu xanh dương của hệ thống (chế độ sáng) ===== */
+.st-root:not([data-theme="dark"]){
+    --st-primary:#1769e0; --st-ink:#0b2545; --st-muted:#5b6f88; --st-line:#dde7f1; --st-soft:#f3f7fc;
+}
+.st-root .st-tab.on{background:linear-gradient(135deg,#1769e0,#2a86f0);color:#fff;box-shadow:0 6px 14px rgba(23,105,224,.3);border-color:transparent}
+.st-root .st-tab.on .ic{color:#fff}
+.st-root .st-tab:hover:not(.on){color:#1769e0}
+.st-root .st-btn{border-radius:12px;font-weight:700}
+.st-root .st-btn:hover:not(:disabled){border-color:#1769e0;color:#1769e0}
+.tr-hero .st-btn{background:rgba(255,255,255,.95);color:#0b4a9a;border-color:transparent}
+.tr-hero .st-btn:hover:not(:disabled){background:#fff;color:#1458c4}
+.st-root h1,.st-root .st-head h1{color:#0b2545}
+.st-root .st-crumb,.st-root .st-head p{color:#5b6f88;font-size:13px}
+.st-root .st-card,.st-root .st-panel{border-radius:18px}
